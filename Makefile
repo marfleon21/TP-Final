@@ -1,12 +1,25 @@
-main: main.c main.o pixel.c pixel.o imagen.c imagen.o
-	gcc -c pixel.c -Wall -Werror -std=c99 -pedantic -lm
-	gcc -c imagen.c -Wall -Werror -std=c99 -pedantic -lm
-	gcc -c main.c -Wall -Werror -std=c99 -pedantic -lm -lSDL2
-	gcc -c paleta.c -Wall -Werror -std=c99 -pedantic -lm
-	gcc -c fondo.c -Wall -Werror -std=c99 -pedantic -lm
-	gcc main.o imagen.o pixel.o fondo.o paleta.o -o main.exe -lm -lSDL2
+CC = gcc
+CFLAGS = -Wall -Werror -std=c99 -pedantic -g -c
+LFLAGS = -lm -lSDL2
+
+all:main
+
+main: main.o paleta.o pixel.o imagen.o fondo.o
+	$(CC) main.o paleta.o pixel.o imagen.o fondo.o -o a.out $(LFLAGS)
+main.o: main.c imagen.h paleta.h fondo.h config.h
+	$(CC) $(CFLAGS) main.c $(LFLAGS)
+
+imagen.o: imagen.c imagen.h
+	$(CC) $(CFLAGS) imagen.c $(LFLAGS)
+
+pixel.o: pixel.c pixel.h
+	$(CC) $(CFLAGS) pixel.c $(LFLAGS)
+
+paleta.o: paleta.c paleta.h
+	$(CC) $(CFLAGS) paleta.c $(LFLAGS)
+
+fondo.o: fondo.c fondo.h
+	$(CC) $(CFLAGS) fondo.c $(LFLAGS)
 
 clean:
-	rm *.o
-	rm main.exe
-	rm *.ppm
+	rm *o
