@@ -148,7 +148,7 @@ void imagen_pegar(imagen_t *destino, const imagen_t *origen, int x, int y){
     for(int f = y >= 0 ? 0 : -y; f < origen->alto && f + y < destino->alto; f++){
         for(int c = x >= 0 ? 0 : -x; c < origen->ancho && c + x < destino->ancho; c++){
             if (origen->pixeles[f][c]!=0){
-                destino -> pixeles[fil][col] = origen -> pixeles [fil - y] [col - x];
+                destino -> pixeles[f][c] = origen -> pixeles [f - y] [c - x];
             }
         }
     }
@@ -179,7 +179,7 @@ void imagen_pegar_con_paleta(imagen_t *destino, const imagen_t *origen, int x, i
     for(int f = y >= 0 ? 0 : -y; f < origen->alto && f + y < destino->alto; f++){
         for(int c = x >= 0 ? 0 : -x; c < origen->ancho && c + x < destino->ancho; c++){
             if (origen->pixeles[f][c]!=0){
-                destino -> pixeles[fil][col] = paleta[origen -> pixeles [fil - y] [col - x]];
+                destino -> pixeles[f][c] = paleta[origen -> pixeles [f - y] [c - x]];
             }
         }
     }
