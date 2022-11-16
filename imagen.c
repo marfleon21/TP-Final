@@ -1,0 +1,235 @@
+#include "imagen.h"
+
+struct imagen
+{
+    pixel_t **pixeles;
+    size_t ancho, alto;
+};
+
+imagen_t *_imagen_crear(size_t ancho, size_t alto)
+{
+    imagen_t * output = malloc(sizeof(imagen_t));
+
+    if (output == NULL)
+        return output;
+
+    output->pixeles = malloc(alto * sizeof(pixel_t*));
+
+    if (output->pixeles == NULL)
+    {
+        free (output);
+        return NULL;
+    }
+    output -> ancho = ancho;
+    output -> alto = alto;
+    
+    for (size_t n = 0; n < alto; n++)
+    {
+        output->pixeles[n] = malloc(ancho * sizeof(pixel_t));
+        if (output->pixeles[n] == NULL)
+        {
+            imagen_destruir(output);
+        }
+    }
+    return output;
+
+}
+
+void imagen_destruir(imagen_t *imagen)
+{
+    size_t n;
+    for (n = 0; n < (imagen->alto); n++)
+        free(imagen->pixeles[n]);
+
+    free(imagen->pixeles);
+    free(imagen);
+}
+
+imagen_t *imagen_generar(size_t ancho, size_t alto, pixel_t valor)
+{
+    imagen_t * output = _imagen_crear(ancho, alto);
+    if (output == NULL)
+        return NULL;
+    
+    else
+    {
+        //uso j e i por los versores vertical y horizontal
+        for (size_t j = 0; j < alto; j++)
+        {
+            for (size_t i = 0; i < ancho; i++)
+                output->pixeles[j][i] = valor;
+        }
+        return output;
+    } 
+}
+
+imagen_t *imagen_leer_pgm()
+{
+    char typecheck[10];
+    fgets(typecheck, 5, stdin);
+    if (strcmp(typecheck, "P2\n" ) != 0 || typecheck == NULL)
+        return NULL;
+
+    char input[20];
+    fgets(input, 15, stdin);
+        
+    if (input[0] < '0' || input [0] > '9')
+        return NULL;
+        
+    //hace que "n" valga la cantidad de digitos del numero ancho
+    size_t n = 0;
+    while(atoi(input) / (int)pow(10, n))
+        n++;
+
+    if (atoi(input) <= 0 || atoi(input + n) <= 0 || input == NULL)
+        return NULL;
+                
+    //cuando llamo a "input + n" lo que pido es que mi funcion ignore todo lo que viene antes de n (o sea el primer numero ingresado)
+    imagen_t *output = _imagen_crear ((size_t)atoi(input), (size_t)atoi(input + n));
+    if (output == NULL)
+        return NULL;
+
+    fgets(typecheck, 5, stdin);
+
+    if (input[0] < '0' || input [0] > '9' || input == NULL)
+    {
+        imagen_destruir(output);
+        return NULL;
+    }
+                        
+    for (size_t fil = 0; fil < output -> alto; fil++)
+    {
+        for (size_t col = 0; col < output -> ancho; col++)
+        {
+            fgets(input, 5, stdin);
+
+            if (input[0] < '0' || input [0] > '9' || atoi (input) > atoi (typecheck))
+            {
+                imagen_destruir(output);
+                return NULL;
+            }
+
+            output->pixeles[fil][col] = atoi(input);
+        }
+    }
+    return output;
+}
+
+void imagen_imprimir_pgm(const imagen_t *imagen)
+{
+    //uso el literal 255 porque es el máximo valor que puede tener un pixel_t
+    printf("P2\n%lu %lu\n255\n", imagen->ancho, imagen->alto);
+ 
+    for (size_t fil = 0; fil < imagen -> alto; fil++)
+    {
+        for (size_t col = 0; col < imagen -> ancho; col++)
+            printf("%d\n", imagen -> pixeles[fil][col]);
+    }
+}
+
+imagen_t *imagen_escalar(const imagen_t *origen, size_t ancho_destino, size_t alto_destino)
+{
+    float escala_ancho = (float)origen -> ancho / ancho_destino;
+    float escala_alto = (float)origen -> alto / alto_destino;
+
+    imagen_t *output = _imagen_crear(ancho_destino, alto_destino);
+    if (output == NULL)
+        return NULL;
+    
+    for (size_t fil = 0; fil < alto_destino; fil++)
+    {
+        for (size_t col = 0; col < ancho_destino; col++)
+            output -> pixeles[fil][col] = origen -> pixeles[(size_t)(fil * escala_alto)][(size_t)(col * escala_ancho)];
+    }
+    return output;
+}
+
+void imagen_pegar(imagen_t *destino, const imagen_t *origen, int x, int y)
+{
+    for (size_t fil = 0; fil < destino -> alto; fil++)
+    {
+        for (size_t col = 0; col < destino -> ancho; col++)
+        {
+            if (x + col >= 0 && y + fil >= 0 && (int)col >= x && (int)fil >= y && col < (origen->ancho + x) && fil < (origen->alto + y) && origen->pixeles[fil - y][col - x])
+                destino -> pixeles[fil][col] = origen -> pixeles [fil - y] [col - x];
+        }
+    }
+}
+
+size_t imagen_get_ancho(const imagen_t *im)
+{
+    return im->ancho;
+}
+size_t imagen_get_alto(const imagen_t *im)
+{
+    return im->alto;
+}
+pixel_t imagen_get_pixel(const imagen_t *im, size_t x, size_t y)
+{
+    return im->pixeles[y][x];
+}
+bool imagen_set_pixel(const imagen_t *im, size_t x, size_t y, pixel_t p)
+{
+    if (x >= im ->ancho || y >= im->alto)
+        return false;
+
+    im -> pixeles[y][x] = p;
+    return true;
+}
+
+void imagen_pegar_con_paleta(imagen_t *destino, const imagen_t *origen, int x, int y, const pixel_t paleta[])
+{
+    for (size_t fil = 0; fil < destino -> alto; fil++)
+    {
+        for (size_t col = 0; col < destino -> ancho; col++)
+        {
+            if ((int)col >= x && col < origen -> ancho + x && col + x >= 0 && (int)fil >= y && fil < origen->alto + y && fil + y >= 0 && origen -> pixeles[fil - y][col - x])
+                destino -> pixeles[fil][col] = paleta[origen -> pixeles [fil - y] [col - x]];
+        }
+    }
+}
+
+void imagen_escribir_ppm(const imagen_t *im, FILE *fo, void (*pixel_a_rgb)(pixel_t, uint8_t *, uint8_t *, uint8_t *))
+{   
+    fprintf(fo, "P3\n%ld %ld\n255\n", im->ancho, im->alto);
+    
+    //uso 255 porque es el valor maximo de un uint8_t
+    for (size_t j = 0; j < im->alto; j++)
+    {
+        for (size_t i = 0; i < im->ancho; i++)
+        {
+            uint8_t r;
+            uint8_t g;
+            uint8_t b;
+            pixel_a_rgb(im->pixeles[j][i], &r, &g, &b);
+            fprintf(fo, "%d\n%d\n%d\n", r, g, b);
+            
+        }
+    }
+}
+
+bool imagen_guardar_ppm(const imagen_t *im, const char *fn, void (*pixel_a_rgb)(pixel_t, uint8_t *, uint8_t *, uint8_t *))
+{
+    FILE *output = fopen(fn, "w");
+    if (output == NULL)
+    {
+        puts("algo fallo");
+        return false;
+    }
+    
+    fprintf(output, "P3\n%ld %ld\n255\n", im->ancho, im->alto);
+    //uso 255 porque es el valor maximo de un uint8_t
+    for (size_t j = 0; j < im->alto; j++)
+    {
+        for (size_t i = 0; i < im->ancho; i++)
+        {
+            uint8_t r;
+            uint8_t g;
+            uint8_t b;
+            pixel_a_rgb(im->pixeles[j][i], &r, &g, &b);
+            fprintf(output, "%d\n%d\n%d\n", r, g, b);
+        }
+    }
+    fclose(output);
+    return true;
+}
