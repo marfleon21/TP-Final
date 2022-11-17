@@ -81,6 +81,24 @@ int main() {
 
         // BEGIN código del alumno
         imagen_t *cuadro = imagen_generar(320, 224, 0x00f);
+        //dibujar ruta
+        /*FILE *archivo_r=fopen("roms/6840.rom","rb");
+            if(archivo_r==NULL){
+            return false;
+            }
+        for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
+        for(size_t fil=0;fil<ALTO_TESELA;fil++){
+
+            fread(&leidos,sizeof(uint8_t),1,archivo_r);
+
+            for(size_t col=0;col<ANCHO_TESELA;col++){
+
+                pixelaux = imagen_get_pixel(teselas[imagenes],col,fil);
+                pixelaux |=(((leidos & ((MASK_TESELAS >> col)))>>(7-col))<<2);
+                imagen_set_pixel(teselas[imagenes],col,fil, pixelaux);
+            }    
+        }
+    }*/
         //Esto es lo que hacen los controles cuando los tocas
         if(frenar)
             x-=1;
