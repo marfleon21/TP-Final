@@ -22,7 +22,10 @@ int main() {
 
     // BEGIN código del alumno
     double x = -10;
-    bool mover = false;
+    bool acelerar = false;
+    bool frenar = false;
+    bool doblar_derecha =false;
+    bool doblar_izquierda = false;
     // END código del alumno
 
     unsigned int ticks = SDL_GetTicks();
@@ -35,27 +38,40 @@ int main() {
                 // Se apretó una tecla
                 switch(event.key.keysym.sym) {
                     case SDLK_UP:
-                        mover = true;
+                        acelerar = true;
                         break;
                     case SDLK_DOWN:
+                        frenar = true;
                         break;
                     case SDLK_RIGHT:
+                        doblar_derecha = true;
                         break;
                     case SDLK_LEFT:
+                        doblar_izquierda =true;
                         break;
+                    case SDLK_ESCAPE:
+                        SDL_DestroyRenderer(renderer);
+                        SDL_DestroyWindow(window);
+                        SDL_Quit();
+                        return 0;
+
+                    
                 }
             }
             else if (event.type == SDL_KEYUP) {
                 // Se soltó una tecla
                 switch(event.key.keysym.sym) {
                     case SDLK_UP:
-                        mover = false;
+                        acelerar = false;
                         break;
                     case SDLK_DOWN:
+                        frenar =false;
                         break;
                     case SDLK_RIGHT:
+                        doblar_derecha =false;
                         break;
                     case SDLK_LEFT:
+                        doblar_izquierda =false;
                         break;
                 }
             }
@@ -65,14 +81,22 @@ int main() {
 
         // BEGIN código del alumno
         imagen_t *cuadro = imagen_generar(320, 224, 0x00f);
-
-        if(mover)
+        //Esto es lo que hacen los controles cuando los tocas
+        if(frenar)
+            x-=1;
+        if(doblar_derecha)
+            x+=5;
+        if(doblar_izquierda)
+            x-=5;
+        if(acelerar)
             x += 1;
+        if(x<-10)
+            x=320;
         if(x > 320)
             x = -10;
 
-        imagen_t *cuadrado = imagen_generar(10, 10, 0x0f0);
-        imagen_pegar(cuadro, cuadrado, x, (224 - 10) / 2);
+        imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
+        imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
         imagen_destruir(cuadrado);
 
         // Procedemos a dibujar a pantalla completa:
