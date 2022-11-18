@@ -145,12 +145,10 @@ imagen_t *imagen_escalar(const imagen_t *origen, size_t ancho_destino, size_t al
 }
 
 void imagen_pegar(imagen_t *destino, const imagen_t *origen, int x, int y){
-    for (size_t fil = 0; fil < destino -> alto; fil++)
-    {
-        for (size_t col = 0; col < destino -> ancho; col++)
-        {
-            if (x + col >= 0 && y + fil >= 0 && (int)col >= x && (int)fil >= y && col < (origen->ancho + x) && fil < (origen->alto + y) && origen->pixeles[fil - y][col - x])
-                destino -> pixeles[fil][col] = origen -> pixeles [fil - y] [col - x];
+    for(int fil = y >= 0 ? 0 : -y; fil < origen->alto && fil + y < destino->alto; fil++){
+        for(int col = x >= 0 ? 0 : -x; col < origen->ancho && col + x < destino->ancho; col++){
+            if (origen->pixeles[fil][col]!=0)
+                destino -> pixeles[y+fil][x+col] = origen -> pixeles [fil][col];
         }
     }
 }
@@ -177,10 +175,10 @@ bool imagen_set_pixel(const imagen_t *im, size_t x, size_t y, pixel_t p)
 }
 
 void imagen_pegar_con_paleta(imagen_t *destino, const imagen_t *origen, int x, int y, const pixel_t paleta[]){
-    for(int f = y >= 0 ? 0 : -y; f < origen->alto && f + y < destino->alto; f++){
-        for(int c = x >= 0 ? 0 : -x; c < origen->ancho && c + x < destino->ancho; c++){
-            if (origen->pixeles[f][c]!=0){
-                destino -> pixeles[f][c] = paleta[origen -> pixeles [f - y] [c - x]];
+    for(int fil = y >= 0 ? 0 : -y; fil < origen->alto && fil + y < destino->alto; fil++){
+        for(int col = x >= 0 ? 0 : -x; col < origen->ancho && col + x < destino->ancho; col++){
+            if (origen->pixeles[fil][col]!=0){
+                destino -> pixeles[fil+y][col+x] = paleta[origen -> pixeles [fil][col]];
             }
         }
     }
