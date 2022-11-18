@@ -81,24 +81,7 @@ int main() {
 
         // BEGIN código del alumno
         imagen_t *cuadro = imagen_generar(320, 224, 0x00f);
-        //dibujar ruta
-        /*FILE *archivo_r=fopen("roms/6840.rom","rb");
-            if(archivo_r==NULL){
-            return false;
-            }
-        for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
-        for(size_t fil=0;fil<ALTO_TESELA;fil++){
 
-            fread(&leidos,sizeof(uint8_t),1,archivo_r);
-
-            for(size_t col=0;col<ANCHO_TESELA;col++){
-
-                pixelaux = imagen_get_pixel(teselas[imagenes],col,fil);
-                pixelaux |=(((leidos & ((MASK_TESELAS >> col)))>>(7-col))<<2);
-                imagen_set_pixel(teselas[imagenes],col,fil, pixelaux);
-            }    
-        }
-    }*/
         //Esto es lo que hacen los controles cuando los tocas
         if(frenar)
             x-=1;
@@ -116,6 +99,33 @@ int main() {
         imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
         imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
         imagen_destruir(cuadrado);
+
+        //dibujar ruta//leer rom
+/*
+        //capaz es mejor hacerla como primitiva, la idea es tener un puntero a esta funcion para leer las roms
+        //Todavia la estoy pensando, acepto sugerencias
+        imagen_t *leer_color_rom(FILE *rom,int shift,size_t ancho,size_t alto){
+            imagen_t *imagencolor=imagen_generar(ancho,alto,0);
+
+            FILE *ruta=fopen(rom,"rb");
+                if(ruta==NULL){
+                return false;
+                }
+            uint8_t leidos=0;
+            uint8_t pixelaux=0;
+            //for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
+                for(size_t fil=0;fil<ALTO_TESELA;fil++){
+                fread(&leidos,sizeof(uint8_t),1,archivo_r);
+                    for(size_t col=0;col<ANCHO_TESELA;col++){
+                        pixelaux = imagen_get_pixel(imagencolor,col,fil);
+                        pixelaux |=((leidos & (MASK_TESELAS >> col))>>shift);
+                        imagen_set_pixel(imagencolor,col,fil, pixelaux);
+                    }    
+                }
+            }
+            return imagencolor
+        }
+        */
         
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
