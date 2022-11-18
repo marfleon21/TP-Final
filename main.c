@@ -3,6 +3,11 @@
 
 #include "config.h"
 #include "imagen.h"
+#include "fondo.h"
+#include "paleta.h"
+bool leer_teselas(imagen_t *teselas[]);
+
+imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -22,10 +27,34 @@ int main() {
 
     // BEGIN código del alumno
     double x = -10;
+    double xf1 = -702;
+    double xf2 = -446;
     bool acelerar = false;
     bool frenar = false;
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
+    //----------genero-las-imágenes-por-fuera-del-while-para-leer-teselas-una-sola-vez-----------------------
+    imagen_t *teselas[CANTIDAD_TESELAS];
+
+    for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+        teselas[i] = imagen_generar(ANCHO_TESELA, ALTO_TESELA, 0);
+
+    if(! leer_teselas(teselas)) {
+        fprintf(stderr, "No se pudieron leer las teselas\n");
+
+        for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+            imagen_destruir(teselas[i]);
+
+        return 1;
+    }
+
+    imagen_t *fondo1 = generar_mosaico(teselas, paleta_3, FONDO1_FILAS, FONDO1_COLUMNAS, fondo1_mosaico, fondo1_paleta);
+    imagen_t *fondo2 = generar_mosaico(teselas, paleta_3, FONDO2_FILAS, FONDO2_COLUMNAS, fondo2_mosaico, fondo2_paleta);
+
+    for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+        imagen_destruir(teselas[i]);
+//------------------------------------------------------------------------------------------
+
     // END código del alumno
 
     unsigned int ticks = SDL_GetTicks();
@@ -86,17 +115,38 @@ int main() {
         if(frenar)
             x-=1;
         if(doblar_derecha)
+        {
             x+=5;
+            xf1 += 5.0;
+            xf2 += 5.0 * 0.75;
+        }
         if(doblar_izquierda)
+        {
             x-=5;
+            xf1 -= 5.0;
+            xf2 -= 5.0 * 0.75;
+        }
         if(acelerar)
             x += 1;
         if(x<-10)
             x=320;
         if(x > 320)
             x = -10;
+        if (xf2 < -1216)
+        {
+            xf2 = 320;
+            xf1 = 320;
+        }
+        if (xf2 > 320)
+        {
+            xf2 = -1216;
+            xf1 = -1728;
+        }
             
         imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
+
+        imagen_pegar(cuadro, fondo2, xf2, 64);
+        imagen_pegar (cuadro, fondo1, xf1, 112);
         imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
         imagen_destruir(cuadrado);
         
@@ -141,7 +191,8 @@ int main() {
     }
 
     // BEGIN código del alumno
-    // No tengo nada que destruir.
+    imagen_destruir(fondo1);
+    imagen_destruir(fondo2);
     // END código del alumno
 
     SDL_DestroyRenderer(renderer);
@@ -150,4 +201,143 @@ int main() {
     SDL_Quit();
     return 0;
 }
+//----EJ-4---------------------------------------------------------------------------------------------
 
+bool leer_teselas(imagen_t *teselas[])
+{
+    FILE *inputr = fopen(ARCHIVO_ROM_R, "rb");
+    if (inputr == NULL)
+        return false;
+    
+    //aloco "una tesela" de memoria
+    uint8_t *aux = malloc(ALTO_TESELA*sizeof(uint8_t));
+    if (aux == NULL)
+    {
+        fclose(inputr);
+        return false;
+    }
+
+    for (size_t n = 0;n < CANTIDAD_TESELAS; n++)
+    {
+        //leo una tesela
+        size_t check = fread(aux, sizeof(uint8_t), ALTO_TESELA, inputr);
+        if (check < ALTO_TESELA)
+        {
+            free (aux);
+            fclose(inputr);
+            return false;
+        }
+
+        for (size_t j = 0; j < ALTO_TESELA; j++)
+        {
+            for (size_t i = 0; i < ANCHO_TESELA; i++)
+            {
+
+                bool pixelcheck;
+                if (i < 6)
+                    pixelcheck = imagen_set_pixel(teselas[n], i, j, (aux[j] & (0x80 >> i)) >> (ANCHO_TESELA-3-i));
+                else
+                    pixelcheck = imagen_set_pixel(teselas[n], i, j, (aux[j] & (0x80 >> i)) << (i - 5));
+
+                if (!pixelcheck)
+                {
+                    printf("fallo el pixel [%lu][%lu]\n", j, i);
+                    free(aux);
+                    fclose(inputr);
+                    return false;
+                }
+            }
+        }
+    }
+    fclose(inputr);
+
+    FILE *inputg = fopen(ARCHIVO_ROM_G, "rb");
+    if (inputg == NULL)
+        return false;
+
+    for (size_t n = 0;n < CANTIDAD_TESELAS; n++)
+    {
+        size_t check = fread(aux, sizeof(uint8_t), ALTO_TESELA, inputg);
+        if (check < ALTO_TESELA)
+        {
+            free (aux);
+            fclose(inputg);
+            return false;
+        }
+
+        for (size_t j = 0; j < ALTO_TESELA; j++)
+        {
+            for (size_t i = 0; i < ANCHO_TESELA; i++)
+            {
+                pixel_t oldpx = imagen_get_pixel(teselas[n], i, j);
+                 bool pixelcheck;
+                if (i < 7)
+                    pixelcheck = imagen_set_pixel(teselas[n], i, j, oldpx | ((aux[j] & (0x80 >> i)) >> (ANCHO_TESELA-2-i)));
+                else
+                    pixelcheck = imagen_set_pixel(teselas[n], i, j, oldpx | ((aux[j] & (0x80 >> i)) << (i - 6)));
+
+                if (!pixelcheck)
+                {
+                    free(aux);
+                    fclose(inputg);
+                    return false;
+                }
+            }
+        }
+    }
+    fclose(inputg);
+
+    FILE *inputb = fopen(ARCHIVO_ROM_B, "rb");
+    if (inputb == NULL)
+        return false;
+
+    for (size_t n = 0;n < CANTIDAD_TESELAS; n++)
+    {
+        size_t check = fread(aux, sizeof(uint8_t), ALTO_TESELA, inputb);
+        if (check < ALTO_TESELA)
+        {
+            free (aux);
+            fclose(inputb);
+            return false;
+        }
+
+        for (size_t j = 0; j < ALTO_TESELA; j++)
+        {
+            for (size_t i = 0; i < ANCHO_TESELA; i++)
+            {
+                pixel_t oldpx = imagen_get_pixel(teselas[n], i, j);
+                bool pixelcheck = imagen_set_pixel(teselas[n], i, j, oldpx | (aux[j] & (0x80 >> i)) >> (ANCHO_TESELA - (1 + i)));
+                if (!pixelcheck)
+                {
+                    free(aux);
+                    fclose(inputb);
+                    return false;
+                }
+            }
+        }
+    }
+    free(aux);
+    fclose (inputb);
+    return true;
+}
+
+imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas])
+{
+    imagen_t *output = imagen_generar(columnas * ANCHO_TESELA, filas * ANCHO_TESELA, 0);
+    for (size_t fil = 0; fil < filas; fil ++)
+    {
+        for (size_t col = 0; col < columnas; col ++)
+        {
+            for (size_t j = 0; j < ALTO_TESELA; j++)
+            {
+                for (size_t i = 0; i < ANCHO_TESELA; i++)
+                {
+                    imagen_set_pixel(output, i + (ANCHO_TESELA * col), j + (ALTO_TESELA * fil), imagen_get_pixel(teselas[mosaico_teselas[fil][col]], i, j));
+                    pixel_t color = imagen_get_pixel(output, i + (ANCHO_TESELA * col), j + (ALTO_TESELA * fil));
+                    imagen_set_pixel(output, i + (ANCHO_TESELA * col), j + (ALTO_TESELA * fil), paleta[mosaico_paletas[fil][col]][color]);
+                }
+            }
+        }
+    }
+    return output;
+}
