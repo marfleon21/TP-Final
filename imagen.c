@@ -145,11 +145,12 @@ imagen_t *imagen_escalar(const imagen_t *origen, size_t ancho_destino, size_t al
 }
 
 void imagen_pegar(imagen_t *destino, const imagen_t *origen, int x, int y){
-    for(int f = y >= 0 ? 0 : -y; f < origen->alto && f + y < destino->alto; f++){
-        for(int c = x >= 0 ? 0 : -x; c < origen->ancho && c + x < destino->ancho; c++){
-            if (origen->pixeles[f][c]!=0){
-                destino -> pixeles[f][c] = origen -> pixeles [f - y] [c - x];
-            }
+    for (size_t fil = 0; fil < destino -> alto; fil++)
+    {
+        for (size_t col = 0; col < destino -> ancho; col++)
+        {
+            if (x + col >= 0 && y + fil >= 0 && (int)col >= x && (int)fil >= y && col < (origen->ancho + x) && fil < (origen->alto + y) && origen->pixeles[fil - y][col - x])
+                destino -> pixeles[fil][col] = origen -> pixeles [fil - y] [col - x];
         }
     }
 }
@@ -228,4 +229,13 @@ bool imagen_guardar_ppm(const imagen_t *im, const char *fn, void (*pixel_a_rgb)(
     }
     fclose(output);
     return true;
+}
+
+void imagen_a_textura(imagen_t * im, uint16_t *tx)
+{
+    for (size_t j = 0; j < im ->alto; j++)
+    {
+        for (size_t i = 0; i < im ->ancho; i++)
+            tx[(j * im ->ancho ) + i] = im ->pixeles[j][i];
+    }
 }

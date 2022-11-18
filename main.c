@@ -112,20 +112,14 @@ int main() {
             x=320;
         if(x > 320)
             x = -10;
-
+            
         imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
         imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
         imagen_destruir(cuadrado);
-
+        
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
-        // Hay que implementar esta función que dibuja de forma eficiente:
-        //imagen_a_textura(cuadro_escalado, canvas);
-        // Como todavía no la tenemos lo hacemos de forma ineficiente con primitivas:
-        for(size_t f = 0; f < imagen_get_alto(cuadro_escalado); f++)
-            for(size_t c = 0; c < imagen_get_ancho(cuadro_escalado); c++)
-                canvas[f * imagen_get_ancho(cuadro_escalado) + c] = imagen_get_pixel(cuadro_escalado, c, f);
-        // Implementar imagen_a_textura() cuanto antes!
+        imagen_a_textura(cuadro_escalado, canvas);
 
         imagen_destruir(cuadro_escalado);
         imagen_destruir(cuadro);
