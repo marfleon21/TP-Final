@@ -110,6 +110,14 @@ int main() {
 
         // BEGIN código del alumno
         imagen_t *cuadro = imagen_generar(320, 224, 0x00f);
+        
+        imagen_t *pasto = imagen_generar(1, 96, pixel12_crear(0, 13, 9));
+        pixel_t colores_pasto[10] = {0x089, 0x099, 0x099, 0x0a9, 0x0a9, 0x0a9, 0x0b9, 0x0b9, 0x0c9, 0x0c9};
+        for(size_t i = 0; i < 10; i++)
+            imagen_set_pixel(pasto, 0, i, colores_pasto[i]);
+
+        imagen_t *pasto_estirado = imagen_escalar(pasto, 320, 96);
+        imagen_destruir(pasto);
 
         //Esto es lo que hacen los controles cuando los tocas
         if(frenar)
@@ -145,9 +153,11 @@ int main() {
             
         imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
 
+        imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
         imagen_pegar (cuadro, fondo1, xf1, 112);
         imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
+        imagen_destruir(pasto_estirado);
         imagen_destruir(cuadrado);
         
         //dibujar ruta//leer rom
