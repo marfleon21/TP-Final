@@ -5,7 +5,7 @@ LFLAGS = -lm -lSDL2
 all:main
 
 main: main.o paleta.o pixel.o imagen.o fondo.o
-	$(CC) main.o paleta.o pixel.o imagen.o fondo.o -o a.out $(LFLAGS)
+	$(CC) main.o paleta.o pixel.o imagen.o fondo.o -o hangon $(LFLAGS)
 main.o: main.c imagen.h paleta.h fondo.h config.h
 	$(CC) $(CFLAGS) main.c $(LFLAGS)
 
@@ -23,3 +23,4 @@ fondo.o: fondo.c fondo.h
 
 clean:
 	rm *o
+	rm hangon
