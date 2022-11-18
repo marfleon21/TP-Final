@@ -1,5 +1,7 @@
 #include "imagen.h"
 
+#define MASK_TESELAS 0x80
+
 struct imagen
 {
     pixel_t **pixeles;
@@ -147,8 +149,9 @@ imagen_t *imagen_escalar(const imagen_t *origen, size_t ancho_destino, size_t al
 void imagen_pegar(imagen_t *destino, const imagen_t *origen, int x, int y){
     for(int fil = y >= 0 ? 0 : -y; fil < origen->alto && fil + y < destino->alto; fil++){
         for(int col = x >= 0 ? 0 : -x; col < origen->ancho && col + x < destino->ancho; col++){
+        
             if (origen->pixeles[fil][col]!=0)
-                destino -> pixeles[y+fil][x+col] = origen -> pixeles [fil][col];
+                destino -> pixeles[y+fil][x+col] = origen -> pixeles [fil] [col];
         }
     }
 }
@@ -178,7 +181,7 @@ void imagen_pegar_con_paleta(imagen_t *destino, const imagen_t *origen, int x, i
     for(int fil = y >= 0 ? 0 : -y; fil < origen->alto && fil + y < destino->alto; fil++){
         for(int col = x >= 0 ? 0 : -x; col < origen->ancho && col + x < destino->ancho; col++){
             if (origen->pixeles[fil][col]!=0){
-                destino -> pixeles[fil+y][col+x] = paleta[origen -> pixeles [fil][col]];
+                destino -> pixeles[fil+y][col+x] = paleta[origen -> pixeles [fil] [col]];
             }
         }
     }
@@ -237,3 +240,25 @@ void imagen_a_textura(imagen_t * im, uint16_t *tx)
             tx[(j * im ->ancho ) + i] = im ->pixeles[j][i];
     }
 }
+
+bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
+    FILE *archivo=fopen(rom,"rb");
+        if(archivo==NULL){
+        return false;
+        }
+        uint8_t pixelaux=0;
+        uint8_t leidos=0;
+
+    //for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
+        for(size_t fil=0;fil<ruta->alto;fil++){
+            fread(&leidos,sizeof(uint16_t),1,archivo);
+            for(size_t col=0;col<ruta->ancho;col++){
+                pixelaux = imagen_get_pixel(ruta,col,fil);
+                pixelaux |=((leidos & (MASK_TESELAS >> col))>>shift);
+                imagen_set_pixel(ruta,col,fil, pixelaux);
+            }    
+        }
+        fclose(archivo);
+        return true;
+    }
+
