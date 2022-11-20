@@ -250,15 +250,23 @@ bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
         uint8_t leidos=0;
 
     //for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
-        for(size_t fil=0;fil<ruta->alto;fil++){
-            fread(&leidos,sizeof(uint16_t),1,archivo);
+        for(size_t fil=0;fil<16;fil++){
+            fread(&leidos,sizeof(uint8_t),1,archivo);
+        }
+        for(size_t fil=0;fil<ruta->alto-32;fil++){
+            fread(&leidos,sizeof(uint8_t),1,archivo);
+        
             for(size_t col=0;col<ruta->ancho;col++){
-                pixelaux = imagen_get_pixel(ruta,col,fil);
-                pixelaux |=((leidos & (MASK_TESELAS >> col))>>shift);
-                imagen_set_pixel(ruta,col,fil, pixelaux);
+                pixelaux = ruta->pixeles[fil][col];
+                pixelaux |=((leidos & (MASK_TESELAS << col))>>shift);
+                ruta->pixeles[fil][col]=pixelaux;
             }    
+        }
+        
+        for(size_t fil=0;fil<16;fil++){
+            fread(&leidos,sizeof(uint8_t),1,archivo);
         }
         fclose(archivo);
         return true;
-    }
+}
 

@@ -166,11 +166,11 @@ int main() {
         //Todavia la estoy pensando, acepto sugerencias
         imagen_t *ruta= imagen_generar(512,128,0);
             imagen_leer_ruta("roms/6840.rom",ruta,5);
-            imagen_leer_ruta("roms/6840.rom",ruta,6);
+            imagen_leer_ruta("roms/6840.rom",ruta,7);
             imagen_leer_ruta("roms/6840.rom",ruta,7);
             imagen_leer_ruta("roms/6840.rom",ruta,8);
         
-        imagen_pegar(cuadro, ruta, 150,150 );
+        imagen_pegar(cuadro, ruta, 0,0 );
         imagen_destruir(ruta);
         
 
