@@ -5,6 +5,7 @@
 #include "imagen.h"
 #include "fondo.h"
 #include "paleta.h"
+
 bool leer_teselas(imagen_t *teselas[]);
 
 
@@ -162,13 +163,20 @@ int main() {
         imagen_destruir(pasto_estirado);
 
         
-        //dibujar ruta//leer rom
+        //dibujar ruta
+        //falta espejarla
 
-        //Esta azul xd, falta espejarla
         imagen_t *ruta= imagen_generar(512,128,0);
             imagen_leer_ruta("roms/6840.rom",ruta,0);
 
-        imagen_pegar(cuadro, ruta, -346,128 );
+        const pixel_t colores_ruta[4][4] = {
+        // columnas: Asfalto, líneas laterales, color lateral, franja del medio
+        {0x666, 0xfff, 0xfff, 0xb00},
+        {0x666, 0xfff, 0xfff, 0xfff},
+        {0x566, 0xfff, 0x566, 0xb00},
+        {0x566, 0xfff, 0x566, 0xfff},
+        };
+        imagen_pegar_con_paleta(cuadro, ruta, -346,128,colores_ruta[0]);
         imagen_destruir(ruta);
 
 

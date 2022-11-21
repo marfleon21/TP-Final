@@ -281,5 +281,3 @@ bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
     fclose(archivo);
         return true;
     }
-
-
