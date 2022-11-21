@@ -7,6 +7,8 @@
 #include "paleta.h"
 bool leer_teselas(imagen_t *teselas[]);
 
+
+
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
 int main() {
@@ -156,23 +158,24 @@ int main() {
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
         imagen_pegar (cuadro, fondo1, xf1, 112);
-        imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
+
         imagen_destruir(pasto_estirado);
-        imagen_destruir(cuadrado);
+
         
         //dibujar ruta//leer rom
 
-        //capaz es mejor hacerla como primitiva, la idea es tener un puntero a esta funcion para leer las roms
-        //Todavia la estoy pensando, acepto sugerencias
+        //Esta azul xd, falta espejarla
         imagen_t *ruta= imagen_generar(512,128,0);
-            imagen_leer_ruta("roms/6840.rom",ruta,5);
-            imagen_leer_ruta("roms/6840.rom",ruta,7);
-            imagen_leer_ruta("roms/6840.rom",ruta,7);
-            imagen_leer_ruta("roms/6840.rom",ruta,8);
-        
-        imagen_pegar(cuadro, ruta, 0,0 );
+            imagen_leer_ruta("roms/6840.rom",ruta,0);
+
+        imagen_pegar(cuadro, ruta, -346,128 );
         imagen_destruir(ruta);
-        
+
+
+
+
+        imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
+        imagen_destruir(cuadrado);
 
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);

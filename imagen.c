@@ -1,6 +1,6 @@
 #include "imagen.h"
 
-#define MASK_TESELAS 0x80
+//#define MASK_TESELAS 0x80
 
 struct imagen
 {
@@ -242,31 +242,44 @@ void imagen_a_textura(imagen_t * im, uint16_t *tx)
 }
 
 bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
-    FILE *archivo=fopen(rom,"rb");
+    uint8_t pixelaux, leidos, aux=0;
+
+        FILE *archivo=fopen("roms/6840.rom","rb");
         if(archivo==NULL){
         return false;
         }
-        uint8_t pixelaux=0;
-        uint8_t leidos=0;
 
-    //for(size_t imagenes=0;imagenes<CANTIDAD_TESELAS;imagenes++){
+    for(size_t imagenes=0;imagenes<4;imagenes++){
         for(size_t fil=0;fil<16;fil++){
-            fread(&leidos,sizeof(uint8_t),1,archivo);
+            for(size_t col=0;col<ruta->ancho/8;col++){
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+            }
         }
+
         for(size_t fil=0;fil<ruta->alto-32;fil++){
-            fread(&leidos,sizeof(uint8_t),1,archivo);
-        
+            
             for(size_t col=0;col<ruta->ancho;col++){
-                pixelaux = ruta->pixeles[fil][col];
-                pixelaux |=((leidos & (MASK_TESELAS << col))>>shift);
-                ruta->pixeles[fil][col]=pixelaux;
+            
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+                for(size_t bits=0;bits<8;bits++,col++){
+
+                    aux = ruta->pixeles[fil][col];
+                    pixelaux =(leidos & (1 << (7-bits)))>>(7-bits);
+                    pixelaux |= (aux<<(imagenes));
+                    ruta->pixeles[fil][col]=pixelaux;
+                    
+                }
+                col--;
             }    
         }
-        
         for(size_t fil=0;fil<16;fil++){
-            fread(&leidos,sizeof(uint8_t),1,archivo);
+            for(size_t col=0;col<ruta->ancho/8;col++){
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+            }
         }
-        fclose(archivo);
+    }
+    fclose(archivo);
         return true;
-}
+    }
+
 
