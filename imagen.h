@@ -26,6 +26,6 @@ void imagen_escribir_ppm(const imagen_t *im, FILE *fo, void (*pixel_a_rgb)(pixel
 bool imagen_guardar_ppm(const imagen_t *im, const char *fn, void (*pixel_a_rgb)(pixel_t, uint8_t *, uint8_t *, uint8_t *));
 void imagen_a_textura(imagen_t * im, uint16_t *tx);
 bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift);
-
+imagen_t *imagen_espejar(imagen_t *im);
 
 #endif

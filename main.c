@@ -6,6 +6,17 @@
 #include "fondo.h"
 #include "paleta.h"
 
+//Quedo esto aca porque si lo meto en paleta.c explota el codigo y si lo meto en el while 
+//la paleta se vuelve random, fijate si lo podes meter en paleta.c
+
+const pixel_t colores_ruta[4][4] = {
+    // columnas: Asfalto, líneas laterales, color lateral, franja del medio
+    {0x666, 0xfff, 0xb00, 0xfff},
+    {0x666, 0xfff, 0xfff, 0xfff},
+    {0x566, 0xfff, 0xb00, 0x566},
+    {0x566, 0xfff, 0xfff, 0x566}
+};
+
 bool leer_teselas(imagen_t *teselas[]);
 
 
@@ -169,15 +180,13 @@ int main() {
         imagen_t *ruta= imagen_generar(512,128,0);
             imagen_leer_ruta("roms/6840.rom",ruta,0);
 
-        const pixel_t colores_ruta[4][4] = {
-        // columnas: Asfalto, líneas laterales, color lateral, franja del medio
-        {0x666, 0xfff, 0xfff, 0xb00},
-        {0x666, 0xfff, 0xfff, 0xfff},
-        {0x566, 0xfff, 0x566, 0xb00},
-        {0x566, 0xfff, 0x566, 0xfff},
-        };
+        imagen_t *espejada=imagen_espejar(ruta);
+
         imagen_pegar_con_paleta(cuadro, ruta, -346,128,colores_ruta[0]);
+        imagen_pegar_con_paleta(cuadro, espejada, 158,128,colores_ruta[0]);
+
         imagen_destruir(ruta);
+        imagen_destruir(espejada);
 
 
 
@@ -362,3 +371,4 @@ imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t
     }
     return output;
 }
+
