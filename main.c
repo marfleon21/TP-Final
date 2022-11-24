@@ -184,7 +184,7 @@ int main() {
             xf1 = -1728;
         }
             
-        imagen_t *motarda = moto_dibujar(player, paleta_3[1]);
+        imagen_t *motarda = moto_dibujar(player, paleta_4[0]);
 
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
@@ -328,23 +328,73 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
             return false;
         }
     }
-
-    for (size_t n = 0; n < 7; n++)
+    for(size_t n = 0; n < 7 ; n++)
     {
+        size_t actual = ubicaciones[n];
+        
+        
+        for (size_t f = 0; f < altos[n]; f++)
+        {
+
+            for (size_t c = 0;c < anchos[n];c+=3)
+            {
+                actual++; 
+                printf("%lu\n", actual);
+                
+                printf("input es %x\n", input[actual]);
+                if ((input[actual] & (0xf000)) != 0xf000)
+                    imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000))>>12);
+                printf("pixel set to %x\n", imagen_get_pixel(output[n], c, f));
+
+                if ((input[actual] & (0xf00)) != 0xf00)
+                    imagen_set_pixel(output[n], c + 1, f, (input[actual] & 0xf00)>>8);
+                printf("pixel set to %x\n", imagen_get_pixel(output[n], c+1, f));
+                if ((input[actual] & (0xf0)) != 0xf0)
+                    imagen_set_pixel(output[n], c + 2, f, (input[actual] & (0xf0))>>4);
+                printf("pixel set to %x\n", imagen_get_pixel(output[n], c+2, f));
+
+                /* if ((input[actual] & 0xf) == 0xf)
+                    break; */
+                if ((input[actual] & 0xf) != 0xf)
+                {
+                    imagen_set_pixel(output[n], c + 3, f, (input[actual] & (0xf)));
+                    printf("pixel set to %x\n", imagen_get_pixel(output[n], c+2, f));
+                    c++;
+                }
+            }
+        }
+    }
+/*     printf("\n¿%x?\n", input[actual]);
+    printf("\n¡%x!\n", (input[actual] & 0xf000) >> 12); */
+
+/*      for (size_t n = 0; n < 7; n++)
+    {  */
+        /* size_t n = 0;
         for (size_t f = 0; f < altos[n]; f++)
         {
             for (size_t c = 0; c < anchos[n]; c+=4)
             {
-                if (((input[ubicaciones[n] + f * anchos[n]]) &  0x0f0f) == (0x0f00 || 0x0f0f || 0x000f))
-                    break;
+            // size_t f = 0;
+            // size_t c = 0;
+
+                if (((input[ubicaciones[n] + f * anchos[n]]) &  0x0f00) == 0x0f00 || ((input[ubicaciones[n] + f * anchos[n]]) &  0x000f) == 0x000f)
+                    // return true;
+                    break; 
                 imagen_set_pixel(output[n], c, f, (input[ubicaciones[n] + f * anchos[n]] & 0xf000) >> 12);
+                
+
                 imagen_set_pixel(output[n], c +1, f, (input[ubicaciones[n] + f * anchos[n]] & 0x0f00) >> 8);
+                
+
                 imagen_set_pixel(output[n], c +2, f, (input[ubicaciones[n] + f * anchos[n]] & 0x00f0) >> 4);
+                
+
                 imagen_set_pixel(output[n], c +3, f, (input[ubicaciones[n] + f * anchos[n]] & 0x000f));
+                
 
             }
-        }
-    }
+        } */
+/*     } */
     
 return true;
 }
