@@ -19,29 +19,7 @@ struct moto
     giro status;
 };
 
-bool leer_sprites_de_ROM(char *PATH, imagen_t *output[], size_t anchos[4], size_t altos[4], size_t posiciones[4])
-{
-    /*FILE *input = fopen(PATH, "rb");
-
-    if (input == NULL)
-    {
-        return false;
-    }
-
-    for (size_t n = 0; n < 4; n++)
-    {
-        output[n] = imagen_generar(anchos[n], altos[n], 0);
-        if (output[n] == NULL)
-            for (size_t d = 0; d < n; d++)
-                imagen_destruir(output[d]);
-    }
-
-
-    fclose(input);
-    */return true;
-}
-
-moto_t *moto_init(pixel_t *paleta, size_t anchos_sprites[7], size_t altos_sprites[7], bool leer_sprites(imagen_t *img[7], size_t anchos[7], size_t altos[7]))
+moto_t *moto_init(imagen_t * sprites[7])
 {
     moto_t *output = malloc(sizeof(moto_t));
     if (output == NULL)
@@ -50,39 +28,116 @@ moto_t *moto_init(pixel_t *paleta, size_t anchos_sprites[7], size_t altos_sprite
     output->posicion = 0;
     output->status = YENDO_DERECHO;
     output->current_sprite = 0;
+    for(size_t i = 0; i < 7; i++)
+    output->sprites[i] = sprites[i];
 
-    if (!leer_sprites(output->sprites, anchos_sprites, altos_sprites))
-    {
-        free(output);
-        return NULL;
-    }
-    return output;
-
-    
+    return output; 
 }
+
 void moto_acalerar(moto_t *moto)
 {
     moto->velocidad+=2;
 }
 void moto_frenar(moto_t *moto)
 {
-    if (moto->velocidad > 0)
-        moto->velocidad--;
+    if (moto->velocidad > 1)
+        moto->velocidad-=2;
 
-    if (moto->status = GIRANDO_DERECHA)
-        moto->status = FRENANDO_Y_GIRANDO_DERECHA;
+    if (moto->status == GIRANDO_DERECHA)
+        (moto->status) = FRENANDO_Y_GIRANDO_DERECHA;
 
-    else if (moto->status = GIRANDO_DERECHA)
+    else if (moto->status == GIRANDO_DERECHA)
         moto->status = FRENANDO_Y_GIRANDO_DERECHA;
     
-    else if(moto ->status = YENDO_DERECHO)
+    else if(moto ->status == YENDO_DERECHO)
         moto->status = FRENANDO_Y_YENDO_DERECHO;
 }
-void moto_girar_izquierda(moto_t *moto);
-void moto_girar_derecha(moto_t *moto);
-imagen_t *moto_dibujar(moto_t *moto);
-void moto_chocar(moto_t *moto);
+void moto_girar_izquierda(moto_t *moto)
+{
+    moto->status = GIRANDO_IZQUIERDA;
+}
+void moto_girar_derecha(moto_t *moto)
+{
+    moto->status = GIRANDO_DERECHA;
+}
+imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
+{
+    
+    if (moto->status == YENDO_DERECHO || moto->status == FRENANDO_Y_YENDO_DERECHO)
+    {
+        imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[0]), imagen_get_alto(moto->sprites[0]), 0);
+        imagen_pegar_con_paleta(output, moto->sprites[0], 0, 0, paleta);
+        moto->current_sprite = 0;
+        return output;
+    }
 
+    else if ((moto->status == GIRANDO_DERECHA || moto->status == FRENANDO_Y_GIRANDO_DERECHA))
+    {
+        if (moto->current_sprite == 3)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[3]), imagen_get_alto(moto->sprites[3]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[3], 0, 0, paleta);
+            return output;
+        }
+        else if (moto->current_sprite == 2)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[3]), imagen_get_alto(moto->sprites[3]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[3], 0, 0, paleta);
+            moto->current_sprite = 3;
+            return output;
+        }
+        else if (moto->current_sprite == 1)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[2]), imagen_get_alto(moto->sprites[2]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[2], 0, 0, paleta);
+            moto->current_sprite = 2;
+            return output;
+        }
+        else
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[1]), imagen_get_alto(moto->sprites[1]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[1], 0, 0, paleta);
+            moto->current_sprite = 1;
+            return output;
+        }
+    }
+
+    else
+    {
+        if (moto->current_sprite == 6)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[6]), imagen_get_alto(moto->sprites[6]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[6], 0, 0, paleta);
+            return output;
+        }
+        else if (moto->current_sprite == 5)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[6]), imagen_get_alto(moto->sprites[6]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[6], 0, 0, paleta);
+            moto->current_sprite = 6;
+            return output;
+        }
+        else if (moto->current_sprite == 4)
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[5]), imagen_get_alto(moto->sprites[5]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[5], 0, 0, paleta);
+            moto->current_sprite = 5;
+            return output;
+        }
+        else
+        {
+            imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[4]), imagen_get_alto(moto->sprites[4]), 0);
+            imagen_pegar_con_paleta(output, moto->sprites[4], 0, 0, paleta);
+            moto->current_sprite = 4;
+            return output;
+        }
+    }
+        
+}
+void moto_chocar(moto_t *moto)
+{
+    moto->velocidad = 0;
+}
 float moto_get_velocidad(moto_t *moto)
 {
     return moto->velocidad;
@@ -97,4 +152,11 @@ void moto_avanzar(moto_t *moto)
 
     if(moto->velocidad > 0)
         moto->velocidad--;
+}
+void moto_destruir(moto_t *moto)
+{
+    for (size_t i = 0; i < 7; i++)
+        imagen_destruir(moto->sprites[i]);
+    
+    free (moto);
 }

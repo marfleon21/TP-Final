@@ -5,6 +5,7 @@
 #include "imagen.h"
 #include "fondo.h"
 #include "paleta.h"
+#include "moto.h"
 
 //Quedo esto aca porque si lo meto en paleta.c explota el codigo y si lo meto en el while 
 //la paleta se vuelve random, fijate si lo podes meter en paleta.c
@@ -19,7 +20,9 @@ const pixel_t colores_ruta[4][4] = {
 
 bool leer_teselas(imagen_t *teselas[]);
 
+bool ROM_leer_figuras(uint16_t * output);
 
+bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
@@ -40,7 +43,7 @@ int main() {
     int dormir = 0;
 
     // BEGIN código del alumno
-    double x = -10;
+    //double x = -10;
     double xf1 = -702;
     double xf2 = -446;
     bool acelerar = false;
@@ -67,6 +70,26 @@ int main() {
 
     for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
         imagen_destruir(teselas[i]);
+
+    uint16_t *rom = malloc (229376 * sizeof(uint16_t));
+    if(rom == NULL)
+    {
+        fprintf(stderr, "memoria insuficiente para cargar las ROMs\n");
+        return 1;
+    }
+
+    if(!ROM_leer_figuras(rom))
+    {
+        fprintf(stderr, "no se pudieron leer las ROMs\n");
+        return 1;
+    }
+    imagen_t * moto_figuras[7];
+    if (!moto_leer_de_rom(moto_figuras, rom))
+    {
+        fprintf(stderr, "no se leyó la figura de la moto");
+        return 1;
+    }
+    moto_t * player = moto_init(moto_figuras);
 //------------------------------------------------------------------------------------------
 
     // END código del alumno
@@ -135,25 +158,21 @@ int main() {
 
         //Esto es lo que hacen los controles cuando los tocas
         if(frenar)
-            x-=1;
+            moto_frenar(player);
         if(doblar_derecha)
         {
-            x+=5;
+            moto_girar_derecha(player);
             xf1 += 5.0;
             xf2 += 5.0 * 0.75;
         }
         if(doblar_izquierda)
         {
-            x-=5;
+            moto_girar_izquierda(player);
             xf1 -= 5.0;
             xf2 -= 5.0 * 0.75;
         }
         if(acelerar)
-            x += 1;
-        if(x<-10)
-            x=320;
-        if(x > 320)
-            x = -10;
+            moto_acalerar(player);
         if (xf2 < -1216)
         {
             xf2 = 320;
@@ -165,7 +184,7 @@ int main() {
             xf1 = -1728;
         }
             
-        imagen_t *cuadrado = imagen_generar(60, 60, 0xfff);
+        imagen_t *motarda = moto_dibujar(player, paleta_3[1]);
 
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
@@ -184,6 +203,7 @@ int main() {
 
         imagen_pegar_con_paleta(cuadro, ruta, -346,128,colores_ruta[0]);
         imagen_pegar_con_paleta(cuadro, espejada, 158,128,colores_ruta[0]);
+        //imagen_pegar(cuadro, espejada, -346,128);
 
         imagen_destruir(ruta);
         imagen_destruir(espejada);
@@ -191,8 +211,8 @@ int main() {
 
 
 
-        imagen_pegar(cuadro, cuadrado, x, (224 - 80) );
-        imagen_destruir(cuadrado);
+        imagen_pegar(cuadro, motarda, 162, 112 );
+        imagen_destruir(motarda);
 
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
@@ -223,6 +243,8 @@ int main() {
     // BEGIN código del alumno
     imagen_destruir(fondo1);
     imagen_destruir(fondo2);
+    free(rom);
+    moto_destruir(player);
     // END código del alumno
 
     SDL_DestroyRenderer(renderer);
@@ -230,6 +252,101 @@ int main() {
 
     SDL_Quit();
     return 0;
+}
+
+bool ROM_leer_figuras(uint16_t * output)
+{
+    char highnames[7][15] = {"roms/6820.rom", "roms/6822.rom", "roms/6824.rom", "roms/6826.rom", "roms/6828.rom", "roms/6830.rom", "roms/6846.rom"};
+    char lownames[7][15] = {"roms/6819.rom", "roms/6821.rom", "roms/6823.rom", "roms/6825.rom", "roms/6827.rom", "roms/6829.rom", "roms/6845.rom"};
+    size_t p = 0;
+
+    for (size_t r = 0; r < 7; r++)
+    {
+        
+        FILE *inputhigh = fopen(highnames[r], "rb");
+        if(inputhigh == NULL)
+        {
+            free (output);
+            return false;
+        }
+
+        FILE *inputlow = fopen(lownames[r], "rb");
+        if (inputlow == NULL)
+        {
+            free (output);
+            return false;
+        }
+
+        for (size_t i = 0; i < 32768; i++, p++)
+        {
+            uint16_t bufferh;
+            uint8_t bufferl;
+
+            if(!fread(&bufferh, sizeof(uint8_t), 1, inputhigh))
+            {
+                fclose(inputhigh);
+                fclose(inputlow);
+                free(output);
+                return false;
+            }
+
+            if(!fread(&bufferl, sizeof(uint8_t), 1, inputlow))
+            {
+                fclose(inputhigh);
+                fclose(inputlow);
+                free(output);
+                return false;
+            }
+            
+
+            output[p] = (bufferh << 8) | bufferl;
+        }
+        fclose(inputhigh);
+        fclose(inputlow);
+
+    }
+
+    return true;
+}
+
+
+bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
+{
+    size_t anchos[7] = {36, 36, 46, 60, 36, 46, 60};
+    size_t altos[7] = {73, 70, 63, 54, 70, 63, 54};
+    size_t ubicaciones[7] = {532, 5670, 11284, 17215, 5670, 11284, 17215};
+    
+    for (size_t i = 0; i < 7; i++)
+    {
+        output[i] = imagen_generar(anchos[i], altos[i], 0);
+        if (output[i] == NULL)
+        {
+            for (size_t j = 0; j < i; j++)
+            {
+                imagen_destruir(output[j]);
+            }
+            return false;
+        }
+    }
+
+    for (size_t n = 0; n < 7; n++)
+    {
+        for (size_t f = 0; f < altos[n]; f++)
+        {
+            for (size_t c = 0; c < anchos[n]; c+=4)
+            {
+                if (((input[ubicaciones[n] + f * anchos[n]]) &  0x0f0f) == (0x0f00 || 0x0f0f || 0x000f))
+                    break;
+                imagen_set_pixel(output[n], c, f, (input[ubicaciones[n] + f * anchos[n]] & 0xf000) >> 12);
+                imagen_set_pixel(output[n], c +1, f, (input[ubicaciones[n] + f * anchos[n]] & 0x0f00) >> 8);
+                imagen_set_pixel(output[n], c +2, f, (input[ubicaciones[n] + f * anchos[n]] & 0x00f0) >> 4);
+                imagen_set_pixel(output[n], c +3, f, (input[ubicaciones[n] + f * anchos[n]] & 0x000f));
+
+            }
+        }
+    }
+    
+return true;
 }
 //----EJ-4---------------------------------------------------------------------------------------------
 
