@@ -73,6 +73,7 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 
     else if ((moto->status == GIRANDO_DERECHA || moto->status == FRENANDO_Y_GIRANDO_DERECHA))
     {
+        moto->status = YENDO_DERECHO;
         if (moto->current_sprite == 3)
         {
             imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[3]), imagen_get_alto(moto->sprites[3]), 0);
@@ -104,6 +105,7 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 
     else
     {
+        moto->status = YENDO_DERECHO;
         if (moto->current_sprite == 6)
         {
             imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[6]), imagen_get_alto(moto->sprites[6]), 0);
