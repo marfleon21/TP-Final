@@ -261,12 +261,12 @@ bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
             for(size_t col=0;col<ruta->ancho;col++){
             
                 fread(&leidos,sizeof(uint8_t),1,archivo);
-                for(size_t bits=0;bits<8;bits++,col++){
+                for(size_t bits=0;bits<8;bits++, col++){
 
                     aux = ruta->pixeles[fil][col];
-                    pixelaux =(leidos & (1 << (7-bits)))>>(7-bits);
-                    pixelaux |= (aux<<(imagenes));
-                    ruta->pixeles[fil][col]=pixelaux;
+                    pixelaux =(leidos & (0x80 >> (bits)))>>(7-bits);
+                    aux |= (pixelaux<<(imagenes));
+                    ruta->pixeles[fil][col]=aux;
                     
                 }
                 col--;
@@ -279,6 +279,13 @@ bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
         }
     }
     fclose(archivo);
+
+    for(size_t fil=0;fil<ruta->alto;fil++){
+        for(size_t col=0;ruta->pixeles[fil][col]==0x00f;col++){
+            ruta->pixeles[fil][col]=0;
+        }
+    }
+
         return true;
     }
 
