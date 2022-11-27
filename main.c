@@ -203,7 +203,6 @@ int main() {
 
         imagen_pegar_con_paleta(cuadro, ruta, -346,128,colores_ruta[0]);
         imagen_pegar_con_paleta(cuadro, espejada, 158,128,colores_ruta[0]);
-        //imagen_pegar(cuadro, espejada, -346,128);
 
         imagen_destruir(ruta);
         imagen_destruir(espejada);
@@ -315,8 +314,9 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
     size_t anchos[7] = {36, 36, 46, 60, 36, 46, 60};
     size_t altos[7] = {73, 70, 63, 54, 70, 63, 54};
     size_t ubicaciones[7] = {532, 5670, 11284, 17215, 5670, 11284, 17215};
+
     
-    for (size_t i = 0; i < 7; i++)
+    for (size_t i = 0; i < 4; i++)
     {
         output[i] = imagen_generar(anchos[i], altos[i], 0);
         if (output[i] == NULL)
@@ -327,76 +327,61 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
             }
             return false;
         }
+
     }
-    for(size_t n = 0; n < 7 ; n++)
+    
+    
+    
+     for(size_t n = 0; n < 4 ; n++)
     {
         size_t actual = ubicaciones[n];
         
-        
-        for (size_t f = 0; f < altos[n]; f++)
+        for (size_t f = 0, c; f < altos[n]; f++)
         {
+            // printf("\nnow on line %lu with actual %lu\n\n", f, actual);
 
-            for (size_t c = 0;c < anchos[n];c+=3)
+            for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));c+=3, actual++)
             {
-                actual++; 
-                printf("%lu\n", actual);
-                
-                printf("input es %x\n", input[actual]);
+                // printf("[%lu]   [%lu %lu %lu %lu]    [%x]\n", actual, c, c+1, c+2, c+3, input[actual]);
                 if ((input[actual] & (0xf000)) != 0xf000)
                     imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000))>>12);
-                printf("pixel set to %x\n", imagen_get_pixel(output[n], c, f));
 
                 if ((input[actual] & (0xf00)) != 0xf00)
                     imagen_set_pixel(output[n], c + 1, f, (input[actual] & 0xf00)>>8);
-                printf("pixel set to %x\n", imagen_get_pixel(output[n], c+1, f));
+
                 if ((input[actual] & (0xf0)) != 0xf0)
                     imagen_set_pixel(output[n], c + 2, f, (input[actual] & (0xf0))>>4);
-                printf("pixel set to %x\n", imagen_get_pixel(output[n], c+2, f));
 
-                /* if ((input[actual] & 0xf) == 0xf)
-                    break; */
-                if ((input[actual] & 0xf) != 0xf)
+                
+                //  printf("to [%x] set pixel ancho = %lu     to [%x] set pixel ancho = %lu     to [%x] set pixel ancho = %lu     ", imagen_get_pixel(output[n], c + 0, f), c, imagen_get_pixel(output[n], c + 1, f), c+1, imagen_get_pixel(output[n], c + 2, f), c+2);
+
+                 if ((input[actual] & 0xf) != 0xf)
                 {
-                    imagen_set_pixel(output[n], c + 3, f, (input[actual] & (0xf)));
-                    printf("pixel set to %x\n", imagen_get_pixel(output[n], c+2, f));
-                    c++;
+                    imagen_set_pixel(output[n], c + 3, f, (input[actual] & 0xf) );
+                     c++;
+                    // printf("to [%x] set pixel ancho = %lu\n",imagen_get_pixel(output[n], c + 3, f), c+3);
                 }
+                // else
+                //     puts(" ");
+                
             }
+            
+            if ((input[actual] & (0xf000)) != 0xf000)
+                imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000))>>12);
+
+            if ((input[actual] & (0xf00)) != 0xf00)
+                imagen_set_pixel(output[n], c + 1, f, (input[actual] & 0xf00)>>8);
+
+            // printf("[%lu]   [%lu %lu %lu %lu]    [%x]\n", actual, c, c+1, c+2, c+3, input[actual]);
+            // printf("[%x]     ", imagen_get_pixel(output[n], c + 0, f));
+            // printf("[%x]     [%x]     [%x]\n", imagen_get_pixel(output[n], c + 1, f), imagen_get_pixel(output[n], c + 2, f), imagen_get_pixel(output[n], c + 3, f));
+            actual++;
         }
-    }
-/*     printf("\n¿%x?\n", input[actual]);
-    printf("\n¡%x!\n", (input[actual] & 0xf000) >> 12); */
+    } 
+    for (size_t i = 4; i < 7; i++)
+        output[i] = imagen_espejar(output[i - 4]);
 
-/*      for (size_t n = 0; n < 7; n++)
-    {  */
-        /* size_t n = 0;
-        for (size_t f = 0; f < altos[n]; f++)
-        {
-            for (size_t c = 0; c < anchos[n]; c+=4)
-            {
-            // size_t f = 0;
-            // size_t c = 0;
-
-                if (((input[ubicaciones[n] + f * anchos[n]]) &  0x0f00) == 0x0f00 || ((input[ubicaciones[n] + f * anchos[n]]) &  0x000f) == 0x000f)
-                    // return true;
-                    break; 
-                imagen_set_pixel(output[n], c, f, (input[ubicaciones[n] + f * anchos[n]] & 0xf000) >> 12);
-                
-
-                imagen_set_pixel(output[n], c +1, f, (input[ubicaciones[n] + f * anchos[n]] & 0x0f00) >> 8);
-                
-
-                imagen_set_pixel(output[n], c +2, f, (input[ubicaciones[n] + f * anchos[n]] & 0x00f0) >> 4);
-                
-
-                imagen_set_pixel(output[n], c +3, f, (input[ubicaciones[n] + f * anchos[n]] & 0x000f));
-                
-
-            }
-        } */
-/*     } */
-    
-return true;
+    return true;
 }
 //----EJ-4---------------------------------------------------------------------------------------------
 
