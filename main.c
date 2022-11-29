@@ -26,6 +26,20 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[]);
+
+float posicion_v (float d);
+
+float altura_h (float h0, float v);
+
+float desplazamiento_ul (float ym, float v);
+
+float desplazamiento_uc (float uc_anterior, float r, float v);
+
+float posicion_u (float posicion_y, float v, float ur);
+
+float distancia_de_moto (float v);
+
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
 
@@ -44,8 +58,8 @@ int main() {
 
     // BEGIN código del alumno
     //double x = -10;
-    double xf1 = -702;
-    double xf2 = -446;
+    double xf1 = 320;
+    double xf2 = 320;
     bool acelerar = false;
     bool frenar = false;
     bool doblar_derecha =false;
@@ -68,8 +82,26 @@ int main() {
     imagen_t *fondo1 = generar_mosaico(teselas, paleta_3, FONDO1_FILAS, FONDO1_COLUMNAS, fondo1_mosaico, fondo1_paleta);
     imagen_t *fondo2 = generar_mosaico(teselas, paleta_3, FONDO2_FILAS, FONDO2_COLUMNAS, fondo2_mosaico, fondo2_paleta);
 
-    for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
-        imagen_destruir(teselas[i]);
+
+    /* Los números de los segundos restantes del tiempo empiezan en la tesela 0x80, estando la mitad superior del 0 en 0x80 y la inferior en 0x81 y a continuación el resto de los números.
+
+        El texto de "TOP" va de la tesela 0x97 a la 0x9b el borde superior izquierdo en 0x94,
+        superior medio 0x95, superior derecho 0x96 (es decir, para generar el borde superior 
+        completo hay que escribir "x94x95x95x95x96"), análogamente el inferior va del 0x9c al 0x9e
+        con el mismo criterio.
+
+        "SCORE" borde superior entre 0xb0 y 0xb2, texto entre 0xb3 y 0xb9, y borde inferior entre 
+        0xba y x0bc.
+
+        "TIME": superior: 0xa0-0xa2, texto: 0xa3-0xa8, inferior: 0xa9-0xab.
+
+        "GAME OVER": son dos filas, la primera va de 0x60 a 0x6f y la segunda de 0x70 a 0x7f.
+
+        "GOAL": son dos filas, la primera de 0xe0 a 0xe7 y la segunda de 0xe8 a 0xef. 
+        (Además del texto GOAL en las teselas hay una figura que también puede usarse para el mismo 
+        fin.)
+        */
+    
 
     uint16_t *rom = malloc (229376 * sizeof(uint16_t));
     if(rom == NULL)
@@ -162,14 +194,14 @@ int main() {
         if(doblar_derecha)
         {
             moto_girar_derecha(player);
-            xf1 += 5.0;
-            xf2 += 5.0 * 0.75;
+            xf1 -= 5.0;
+            xf2 -= 5.0 * 0.75;
         }
         if(doblar_izquierda)
         {
             moto_girar_izquierda(player);
-            xf1 -= 5.0;
-            xf2 -= 5.0 * 0.75;
+            xf1 += 5.0;
+            xf2 += 5.0 * 0.75;
         }
         if(acelerar)
             moto_acalerar(player);
@@ -201,16 +233,15 @@ int main() {
 
         imagen_t *espejada=imagen_espejar(ruta);
 
-        imagen_pegar_con_paleta(cuadro, ruta, -346,128,colores_ruta[0]);
-        imagen_pegar_con_paleta(cuadro, espejada, 158,128,colores_ruta[0]);
+        imagen_pegar_con_paleta(cuadro, ruta, -346 -(int)moto_get_posiciony(player),128,colores_ruta[0]);
+        imagen_pegar_con_paleta(cuadro, espejada, 158-(int)moto_get_posiciony(player),128,colores_ruta[0]);
 
         imagen_destruir(ruta);
         imagen_destruir(espejada);
 
+        imprimir_textos(cuadro, teselas);
 
-
-
-        imagen_pegar(cuadro, motarda, 162, 112 );
+        imagen_pegar(cuadro, motarda, 162-18, 112 );
         imagen_destruir(motarda);
 
         // Procedemos a dibujar a pantalla completa:
@@ -244,6 +275,8 @@ int main() {
     imagen_destruir(fondo2);
     free(rom);
     moto_destruir(player);
+    for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+        imagen_destruir(teselas[i]);
     // END código del alumno
 
     SDL_DestroyRenderer(renderer);
@@ -338,43 +371,28 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
         
         for (size_t f = 0, c; f < altos[n]; f++)
         {
-            // printf("\nnow on line %lu with actual %lu\n\n", f, actual);
-
-            for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));c+=3, actual++)
+            for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));/* c++, */ actual++)
             {
-                // printf("[%lu]   [%lu %lu %lu %lu]    [%x]\n", actual, c, c+1, c+2, c+3, input[actual]);
-                if ((input[actual] & (0xf000)) != 0xf000)
-                    imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000))>>12);
-
-                if ((input[actual] & (0xf00)) != 0xf00)
-                    imagen_set_pixel(output[n], c + 1, f, (input[actual] & 0xf00)>>8);
-
-                if ((input[actual] & (0xf0)) != 0xf0)
-                    imagen_set_pixel(output[n], c + 2, f, (input[actual] & (0xf0))>>4);
-
                 
-                //  printf("to [%x] set pixel ancho = %lu     to [%x] set pixel ancho = %lu     to [%x] set pixel ancho = %lu     ", imagen_get_pixel(output[n], c + 0, f), c, imagen_get_pixel(output[n], c + 1, f), c+1, imagen_get_pixel(output[n], c + 2, f), c+2);
-
-                 if ((input[actual] & 0xf) != 0xf)
+                for(size_t p = 0; p < 4; p++)
                 {
-                    imagen_set_pixel(output[n], c + 3, f, (input[actual] & 0xf) );
-                     c++;
-                    // printf("to [%x] set pixel ancho = %lu\n",imagen_get_pixel(output[n], c + 3, f), c+3);
+                    if (((input[actual - 1] & 0xff) == 0xf) && ((input[actual] & 0xff) == 0xf))
+                        break;
+
+                    if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
+                        imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
+
+                    c++;
                 }
-                // else
-                //     puts(" ");
-                
             }
-            
-            if ((input[actual] & (0xf000)) != 0xf000)
-                imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000))>>12);
 
-            if ((input[actual] & (0xf00)) != 0xf00)
-                imagen_set_pixel(output[n], c + 1, f, (input[actual] & 0xf00)>>8);
+            for(size_t p = 0; p < 2; p++)
+                {
+                    if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
+                        imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
 
-            // printf("[%lu]   [%lu %lu %lu %lu]    [%x]\n", actual, c, c+1, c+2, c+3, input[actual]);
-            // printf("[%x]     ", imagen_get_pixel(output[n], c + 0, f));
-            // printf("[%x]     [%x]     [%x]\n", imagen_get_pixel(output[n], c + 1, f), imagen_get_pixel(output[n], c + 2, f), imagen_get_pixel(output[n], c + 3, f));
+                    c++;
+                }
             actual++;
         }
     } 
@@ -383,6 +401,58 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
 
     return true;
 }
+
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[])
+{
+    size_t letras[25] = {'T','O','P','T','I','M','E','S','C','O','R','E','S','P','E','E','D', '.', '.','K','M'};
+    size_t iniciosx[25] = {16, 24, 32, 144, 152, 160, 168, 200, 208, 216, 224, 232, 202, 210, 218, 226, 234, 242, 242, 288, 296};
+    size_t iniciosy[25] = {8,8,8,8,8,8,8,8,8,8,8,8,24,24,24,24,24,24,20,24,24};
+
+    for (size_t i = 0; i < 21; i++)
+    {
+        imagen_pegar_con_paleta(cuadro, teselas[letras[i]], iniciosx[i], iniciosy[i], paleta_3[0]);
+    }
+}
+
+float posicion_v (float d)
+{
+    const float e = 2.718281;
+    if (d > 0)
+        return 96 - (96 * powf(e, -0.11 * d));
+
+    else return -1;
+}
+
+
+float altura_h (float h0, float v)
+{
+    return h0 * ((96 - v) / 96) + ((5 * v) / 96);
+}
+
+float desplazamiento_ul (float ym, float v)
+{
+    return -ym * ((96 - v) / 96);
+}
+
+float desplazamiento_uc (float uc_anterior, float r, float v)
+{
+    const float e = 2.718281;
+    return uc_anterior + r * powf(e, 0.0150 * v - 8.6);
+}
+
+float posicion_u (float posicion_y, float v, float ur)
+{
+    return posicion_y * ((96 - v) / 96) + posicion_y * (v / 5000) + ur;
+}
+
+float distancia_de_moto (float v)
+{
+    if (v < 96)
+        return -(1/11) * logf((96-v)/96);
+    
+    else return -1;
+}
+
 //----EJ-4---------------------------------------------------------------------------------------------
 
 bool leer_teselas(imagen_t *teselas[])
@@ -523,4 +593,3 @@ imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t
     }
     return output;
 }
-

@@ -29,7 +29,8 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[]);
 //baja la velocidad de la moto a 0
 void moto_chocar(moto_t *moto);
 float moto_get_velocidad(moto_t *moto);
-float moto_get_posicion(moto_t *moto);
+float moto_get_posicionx(moto_t *moto);
+float moto_get_posiciony(moto_t *moto);
 //aumenta la posicion de la moto en 'velocidad' unidades de posicion, tambien desacelera la moto una ud. de velocidad
 void moto_avanzar(moto_t *moto);
 //libera la memoria que contiene a la moto

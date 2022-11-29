@@ -13,7 +13,8 @@ typedef enum
 struct moto  
 {
     float velocidad;
-    float posicion;
+    float posicionx;
+    float posiciony;
     imagen_t *sprites[7];
     size_t current_sprite;
     giro status;
@@ -25,7 +26,8 @@ moto_t *moto_init(imagen_t * sprites[7])
     if (output == NULL)
         return NULL;
     output->velocidad = 0;
-    output->posicion = 0;
+    output->posicionx = 0;
+    output->posiciony = 0;
     output->status = YENDO_DERECHO;
     output->current_sprite = 0;
     for(size_t i = 0; i < 7; i++)
@@ -55,10 +57,12 @@ void moto_frenar(moto_t *moto)
 void moto_girar_izquierda(moto_t *moto)
 {
     moto->status = GIRANDO_IZQUIERDA;
+    moto->posiciony--;
 }
 void moto_girar_derecha(moto_t *moto)
 {
     moto->status = GIRANDO_DERECHA;
+    moto->posiciony++;
 }
 imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 {
@@ -144,13 +148,17 @@ float moto_get_velocidad(moto_t *moto)
 {
     return moto->velocidad;
 }
-float moto_get_posicion(moto_t *moto)
+float moto_get_posicionx(moto_t *moto)
 {
-    return moto->posicion;
+    return moto->posicionx;
+}
+float moto_get_posiciony(moto_t *moto)
+{
+    return moto->posiciony;
 }
 void moto_avanzar(moto_t *moto)
 {
-    moto->posicion++;
+    moto->posicionx++;
 
     if(moto->velocidad > 0)
         moto->velocidad--;
