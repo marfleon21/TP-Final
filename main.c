@@ -7,15 +7,14 @@
 #include "paleta.h"
 #include "moto.h"
 
-//Quedo esto aca porque si lo meto en paleta.c explota el codigo y si lo meto en el while 
-//la paleta se vuelve random, fijate si lo podes meter en paleta.c
 
-const pixel_t colores_ruta[4][4] = {
-    // columnas: Asfalto, líneas laterales, color lateral, franja del medio
-    {0x666, 0xfff, 0xb00, 0xfff},
-    {0x666, 0xfff, 0xfff, 0xfff},
-    {0x566, 0xfff, 0xb00, 0x566},
-    {0x566, 0xfff, 0xfff, 0x566}
+const pixel_t colores_ruta[4][16] = {
+//   nada   nada   nada   nada   mediou mediod nada  lineas  nada   nada   nada    nada  costu  costd  nada   lineamedio
+    {0xfff, 0xfff, 0x666, 0xfff, 0x666, 0x666, 0xb00, 0xfff, 0x666, 0xfff, 0xb00, 0xfff, 0xfff, 0xb00, 0xb00, 0xfff},
+    {0xfff, 0xfff, 0x666, 0xfff, 0x666, 0x666, 0xfff, 0xfff, 0x666, 0xfff, 0xfff, 0xfff, 0xb00, 0xfff, 0xfff, 0xfff},
+    {0x566, 0x566, 0x566, 0x566, 0x566, 0x566, 0xb00, 0xfff, 0x566, 0xfff, 0xb00, 0x566, 0xfff, 0xb00, 0xb00, 0x566},
+    {0x566, 0x566, 0x566, 0x566, 0x566, 0x566, 0xfff, 0xfff, 0x566, 0xfff, 0xfff, 0x566, 0xb00, 0xfff, 0xfff, 0x566},
+    //                               /      /            /                                  /       /           / 
 };
 
 bool leer_teselas(imagen_t *teselas[]);
@@ -341,6 +340,53 @@ bool ROM_leer_figuras(uint16_t * output)
     return true;
 }
 
+bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
+    uint8_t pixelaux, leidos, aux=0;
+
+        FILE *archivo=fopen("roms/6840.rom","rb");
+        if(archivo==NULL){
+        return false;
+        }
+
+    for(size_t imagenes=0;imagenes<4;imagenes++){
+        for(size_t fil=0;fil<16;fil++){
+            for(size_t col=0;col<imagen_get_ancho(ruta)/8;col++){
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+            }
+        }
+
+        for(size_t fil=0;fil<imagen_get_alto(ruta)-32;fil++){
+            
+            for(size_t col=0;col<imagen_get_ancho(ruta);col++){
+            
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+                for(size_t bits=0;bits<8;bits++, col++){
+
+                    aux = imagen_get_pixel(ruta, col,fil);
+                    pixelaux =(leidos & (0x80 >> (bits)))>>(7-bits);
+                    aux |= (pixelaux<<(imagenes));
+                    imagen_set_pixel(ruta, col, fil, aux);
+                    
+                }
+                col--;
+            }    
+        }
+        for(size_t fil=0;fil<16;fil++){
+            for(size_t col=0;col<imagen_get_ancho(ruta)/8;col++){
+                fread(&leidos,sizeof(uint8_t),1,archivo);
+            }
+        }
+    }
+    fclose(archivo);
+
+    for(size_t fil=0;fil<imagen_get_alto(ruta);fil++){
+        for(size_t col=0;imagen_get_pixel(ruta, col, fil)==0x00f;col++){
+            imagen_set_pixel(ruta,col,fil, 0);
+        }
+    }
+
+        return true;
+    }
 
 bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
 {
