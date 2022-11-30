@@ -1,5 +1,5 @@
 #include "moto.h"
-
+#include "config.h"
 typedef enum 
 {
     GIRANDO_IZQUIERDA, 
@@ -36,14 +36,19 @@ moto_t *moto_init(imagen_t * sprites[7])
     return output; 
 }
 
-void moto_acalerar(moto_t *moto)
+void moto_acelerar(moto_t *moto)
 {
-    moto->velocidad+=2;
+    moto->velocidad=279.0-((279.0-moto->velocidad)*powf(2.71828,-0.224358/JUEGO_FPS));
 }
-void moto_frenar(moto_t *moto)
+void moto_desacelerar(moto_t *moto){
+    moto->velocidad-=90/JUEGO_FPS;
+}
+
+
+void moto_frenar(moto_t *moto, float intensidad)
 {
-    if (moto->velocidad > 1)
-        moto->velocidad-=2;
+    if (moto->velocidad > 80)
+        moto->velocidad-=intensidad;
 
     if (moto->status == GIRANDO_DERECHA)
         (moto->status) = FRENANDO_Y_GIRANDO_DERECHA;
@@ -57,13 +62,15 @@ void moto_frenar(moto_t *moto)
 void moto_girar_izquierda(moto_t *moto)
 {
     moto->status = GIRANDO_IZQUIERDA;
-    moto->posiciony--;
+    moto->posiciony-=3;
 }
 void moto_girar_derecha(moto_t *moto)
 {
     moto->status = GIRANDO_DERECHA;
-    moto->posiciony++;
+    moto->posiciony+=3;
 }
+
+
 imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 {
     
@@ -158,10 +165,7 @@ float moto_get_posiciony(moto_t *moto)
 }
 void moto_avanzar(moto_t *moto)
 {
-    moto->posicionx++;
-
-    if(moto->velocidad > 0)
-        moto->velocidad--;
+    moto->posicionx+=(moto->velocidad/3.6)*(1.0/JUEGO_FPS);
 }
 void moto_destruir(moto_t *moto)
 {

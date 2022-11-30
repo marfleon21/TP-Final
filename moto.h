@@ -17,9 +17,11 @@ typedef struct moto moto_t;
 //inicializa la moto, seteando su posicion y velocidad en 0 y cargando las 7 figuras que componen la representacion grafica de la moto
 moto_t *moto_init(imagen_t * sprites[7]);
 //acelera la moto 2 unidades de velocidad
-void moto_acalerar(moto_t *moto);
+void moto_acelerar(moto_t *moto);
+//Desacelera la moto si no esta acelerando
+void moto_desacelerar(moto_t *moto);
 //frena la moto 2 unidades de velocidad
-void moto_frenar(moto_t *moto);
+void moto_frenar(moto_t *moto,float intensidad);
 //hace girar la moto a la izquierda
 void moto_girar_izquierda(moto_t *moto);
 //hace girar la moto a la derecha
