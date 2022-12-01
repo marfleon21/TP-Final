@@ -64,6 +64,7 @@ int main() {
     bool frenar = false;
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
+    bool animacion = false;
 
 
     //size_t rutaactual=0;
@@ -125,6 +126,9 @@ int main() {
         return 1;
     }
     moto_t * player = moto_init(moto_figuras);
+    char *nombres[6] = {"moto0.ppm", "moto1.ppm", "moto2.ppm", "moto3.ppm", "moto4.ppm", "moto5.ppm"};
+    for (size_t i = 0; i < 6; i++)
+        imagen_guardar_ppm((moto_figuras[i]), nombres[i], pixel12_a_rgb);
 //------------------------------------------------------------------------------------------
 
     // END código del alumno
@@ -219,21 +223,24 @@ int main() {
             xf1 = -1728;
         }
         //logica de la moto
-        if(moto_get_velocidad(player)<80){
+/*         if(moto_get_velocidad(player)<80){
             moto_acelerar(player);
-        }
-        if(!acelerar && moto_get_velocidad(player)>80){
+        } */
+        /* if(!acelerar && moto_get_velocidad(player)>80){
             moto_desacelerar(player);
-        }
-        if((moto_get_posiciony(player)>215||moto_get_posiciony(player)<-215) && moto_get_velocidad(player) >92){
+        } */
+        /* if((moto_get_posiciony(player)>215||moto_get_posiciony(player)<-215) && moto_get_velocidad(player) >92){
             moto_frenar(player,3);
-        }
+        } */
         moto_avanzar(player);
+        if(!animacion) 
+            animacion = true;
+        else animacion = false;
         
         
 
 
-        imagen_t *motarda = moto_dibujar(player, paleta_4[0]);
+        imagen_t *motarda = moto_dibujar(player, paleta_4[animacion + 2*moto_esta_frenando(player)]);
 
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
@@ -460,7 +467,7 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
         }
     } 
     for (size_t i = 4; i < 7; i++)
-        output[i] = imagen_espejar(output[i - 4]);
+        output[i] = imagen_espejar(output[i - 3]);
 
     return true;
 }

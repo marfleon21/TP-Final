@@ -10,6 +10,12 @@ typedef enum
     FRENANDO_Y_GIRANDO_DERECHA
     } giro;
 
+typedef struct
+{
+    giro direccion;
+    size_t intensidad;
+}giro_t;
+
 struct moto  
 {
     float velocidad;
@@ -17,7 +23,8 @@ struct moto
     float posiciony;
     imagen_t *sprites[7];
     size_t current_sprite;
-    giro status;
+    giro_t status;
+    uint8_t frenando;
 };
 
 moto_t *moto_init(imagen_t * sprites[7])
@@ -28,7 +35,8 @@ moto_t *moto_init(imagen_t * sprites[7])
     output->velocidad = 0;
     output->posicionx = 0;
     output->posiciony = 0;
-    output->status = YENDO_DERECHO;
+    output->frenando = false;
+    output->status.direccion= YENDO_DERECHO;
     output->current_sprite = 0;
     for(size_t i = 0; i < 7; i++)
     output->sprites[i] = sprites[i];
@@ -38,43 +46,57 @@ moto_t *moto_init(imagen_t * sprites[7])
 
 void moto_acelerar(moto_t *moto)
 {
-    moto->velocidad=279.0-((279.0-moto->velocidad)*powf(2.71828,-0.224358/JUEGO_FPS));
+    if ((!((moto->posiciony>215||moto->posiciony<-215) && moto->velocidad >92)))
+        moto->velocidad= (90/JUEGO_FPS) + (279.0-((279.0-moto->velocidad)*powf(2.71828,-0.224358/JUEGO_FPS)));
 }
-void moto_desacelerar(moto_t *moto){
-    moto->velocidad-=90/JUEGO_FPS;
-}
+
 
 
 void moto_frenar(moto_t *moto, float intensidad)
 {
+    moto->frenando = 2;
     if (moto->velocidad > 80)
         moto->velocidad-=intensidad;
 
-    if (moto->status == GIRANDO_DERECHA)
-        (moto->status) = FRENANDO_Y_GIRANDO_DERECHA;
+    if (moto->status.direccion == GIRANDO_DERECHA)
+        (moto->status.direccion) = FRENANDO_Y_GIRANDO_DERECHA;
 
-    else if (moto->status == GIRANDO_DERECHA)
-        moto->status = FRENANDO_Y_GIRANDO_DERECHA;
+    else if (moto->status.direccion == GIRANDO_DERECHA)
+        moto->status.direccion = FRENANDO_Y_GIRANDO_DERECHA;
     
-    else if(moto ->status == YENDO_DERECHO)
-        moto->status = FRENANDO_Y_YENDO_DERECHO;
+    else if(moto->status.direccion == YENDO_DERECHO)
+        moto->status.direccion = FRENANDO_Y_YENDO_DERECHO;
 }
 void moto_girar_izquierda(moto_t *moto)
 {
-    moto->status = GIRANDO_IZQUIERDA;
-    moto->posiciony-=3;
+    if (moto->status.direccion == GIRANDO_DERECHA || FRENANDO_Y_GIRANDO_DERECHA)
+        moto->status.intensidad = 0;
+
+    moto->status.direccion = GIRANDO_IZQUIERDA;
+
+    if (moto->status.intensidad <=3)
+        moto->status.intensidad++;
+        
+    moto->posiciony-=3 + 6 * (moto->status.intensidad - 1);
 }
 void moto_girar_derecha(moto_t *moto)
 {
-    moto->status = GIRANDO_DERECHA;
-    moto->posiciony+=3;
+    if (moto->status.direccion == GIRANDO_IZQUIERDA || FRENANDO_Y_GIRANDO_IZQUIERDA)
+        moto->status.intensidad = 0;
+
+    moto->status.direccion = GIRANDO_DERECHA;
+
+    if (moto->status.intensidad <=3)
+        moto->status.intensidad++;
+
+    moto->posiciony+=3 + 6 * (moto->status.intensidad - 1);
 }
 
 
 imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 {
     
-    if (moto->status == YENDO_DERECHO || moto->status == FRENANDO_Y_YENDO_DERECHO)
+    if (moto->status.direccion == YENDO_DERECHO || moto->status.direccion == FRENANDO_Y_YENDO_DERECHO)
     {
         imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[0]), imagen_get_alto(moto->sprites[0]), 0);
         imagen_pegar_con_paleta(output, moto->sprites[0], 0, 0, paleta);
@@ -82,9 +104,9 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
         return output;
     }
 
-    else if ((moto->status == GIRANDO_DERECHA || moto->status == FRENANDO_Y_GIRANDO_DERECHA))
+    else if ((moto->status.direccion == GIRANDO_DERECHA || moto->status.direccion == FRENANDO_Y_GIRANDO_DERECHA))
     {
-        moto->status = YENDO_DERECHO;
+        moto->status.direccion = YENDO_DERECHO;
         if (moto->current_sprite == 3)
         {
             imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[3]), imagen_get_alto(moto->sprites[3]), 0);
@@ -116,7 +138,7 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 
     else
     {
-        moto->status = YENDO_DERECHO;
+        moto->status.direccion = YENDO_DERECHO;
         if (moto->current_sprite == 6)
         {
             imagen_t * output = imagen_generar(imagen_get_ancho(moto->sprites[6]), imagen_get_alto(moto->sprites[6]), 0);
@@ -166,6 +188,25 @@ float moto_get_posiciony(moto_t *moto)
 void moto_avanzar(moto_t *moto)
 {
     moto->posicionx+=(moto->velocidad/3.6)*(1.0/JUEGO_FPS);
+
+    if (moto->velocidad > 81)
+        moto->velocidad-=90/JUEGO_FPS;
+
+    if (moto->velocidad < 80)
+        moto_acelerar(moto);
+    
+    if (moto->frenando)
+        moto->frenando--;
+}
+
+bool moto_esta_frenando(moto_t * moto)
+{
+    return moto->frenando;
+}
+
+uint8_t moto_intensidad_de_giro(moto_t *moto)
+{
+    return moto->status.intensidad;
 }
 void moto_destruir(moto_t *moto)
 {

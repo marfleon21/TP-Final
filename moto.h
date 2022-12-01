@@ -19,7 +19,7 @@ moto_t *moto_init(imagen_t * sprites[7]);
 //acelera la moto 2 unidades de velocidad
 void moto_acelerar(moto_t *moto);
 //Desacelera la moto si no esta acelerando
-void moto_desacelerar(moto_t *moto);
+// void moto_desacelerar(moto_t *moto);
 //frena la moto 2 unidades de velocidad
 void moto_frenar(moto_t *moto,float intensidad);
 //hace girar la moto a la izquierda
@@ -35,6 +35,8 @@ float moto_get_posicionx(moto_t *moto);
 float moto_get_posiciony(moto_t *moto);
 //aumenta la posicion de la moto en 'velocidad' unidades de posicion, tambien desacelera la moto una ud. de velocidad
 void moto_avanzar(moto_t *moto);
+uint8_t moto_intensidad_de_giro(moto_t *moto);
+bool moto_esta_frenando(moto_t * moto);
 //libera la memoria que contiene a la moto
 void moto_destruir(moto_t *moto);
 
