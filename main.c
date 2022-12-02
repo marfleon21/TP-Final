@@ -267,6 +267,46 @@ int main() {
         imagen_pegar(cuadro, motarda, 162-18, 112 );
         imagen_destruir(motarda);
 
+
+        //______________manejo el velocimetro y el puntaje por aca ________________
+
+        size_t topx[7]={44,52, 60, 68, 76, 84, 92};
+        size_t topy[7]={8,8,8,8,8,8,8};
+
+        char top[7]={0};
+        size_t topscore= 1000000;
+
+        char score[7]={0};
+        //hay que implementar la formula score
+        size_t scr=9999999;
+        sprintf(score, "%zd", scr);
+
+        if(scr>topscore){
+            topscore=scr;
+        }
+        sprintf(top, "%zd", topscore);
+
+        for(size_t t =0;t<7;t++){
+            imagen_pegar_con_paleta(cuadro, teselas[(size_t)top[t]],topx[t],topy[t], paleta_3[6]);
+        }
+
+        size_t variablesx[11]={248, 256, 264 ,272, 244, 252, 260, 268, 276, 284, 292};
+        size_t variablesy[11]={24,24,24,24,8,8,8,8,8,8,8};
+        for(size_t s =0;s<7;s++){
+            imagen_pegar_con_paleta(cuadro, teselas[(size_t)score[s]],variablesx[s+4],variablesy[s+4], paleta_3[6]);
+        }
+        
+        char velocidad[5]={0};
+        int vel;
+        if (!(SDL_GetTicks()%3))
+            vel=(int) moto_get_velocidad(player);
+        sprintf(velocidad, "%i",vel );
+
+        for(size_t j =0;j<4;j++){
+            imagen_pegar_con_paleta(cuadro, teselas[(size_t)velocidad[j]],variablesx[j],variablesy[j], paleta_3[6]);
+        }
+        //______________manejo el velocimetro por aca para que se vea fluido________________
+
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
         imagen_a_textura(cuadro_escalado, canvas);
@@ -483,39 +523,9 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player)
         imagen_pegar_con_paleta(cuadro, teselas[letras[i]], iniciosx[i], iniciosy[i], paleta_3[6]);
     }
 
-    char velocidad[5]={0};
-    size_t variablesx[11]={248, 256, 264 ,272, 244, 252, 260, 268, 276, 284, 292};
-    size_t variablesy[11]={24,24,24,24,8,8,8,8,8,8,8};
-    int vel=(int) moto_get_velocidad(player);
-    sprintf(velocidad, "%i",vel );
-
-    for(size_t j =0;j<4;j++){
-        imagen_pegar_con_paleta(cuadro, teselas[(size_t)velocidad[j]],variablesx[j],variablesy[j], paleta_3[6]);
-    }
-
-    char score[7]={0};
-    //hay que implementar la formula score
-    size_t scr=9999999;
-    sprintf(score, "%zd", scr);
-
-    for(size_t s =0;s<7;s++){
-        imagen_pegar_con_paleta(cuadro, teselas[(size_t)score[s]],variablesx[s+4],variablesy[s+4], paleta_3[6]);
-    }
-
-    size_t topx[7]={44,52, 60, 68, 76, 84, 92};
-    size_t topy[7]={8,8,8,8,8,8,8};
-
-    char top[7]={0};
-    size_t topscore= 1000000;
-
-    if(scr>topscore){
-        topscore=scr;
-    }
-    sprintf(top, "%zd", topscore);
-
-    for(size_t t =0;t<7;t++){
-        imagen_pegar_con_paleta(cuadro, teselas[(size_t)top[t]],topx[t],topy[t], paleta_3[6]);
-    }
+    uint32_t tempo = 75 - SDL_GetTicks()/1000;
+    imagen_pegar_con_paleta(cuadro, imagen_escalar(teselas['0'+(tempo/10)], 8, 16), 152, 24, paleta_3[6]);
+    imagen_pegar_con_paleta(cuadro, imagen_escalar(teselas['0'+(tempo%10)], 8, 16), 160, 24, paleta_3[6]);
 
     //Por si queres ver la posicion x en lugar del top
     
@@ -535,8 +545,6 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player)
     }
 
 */
-
-
 }
 
 float posicion_v (float d)
