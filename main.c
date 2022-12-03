@@ -42,6 +42,10 @@ float distancia_de_moto (float v);
 
 bool leer_ruta(char *rom,imagen_t *ruta);
 
+void imprimir_gameover(imagen_t* cuadro, imagen_t *teselas[]);
+
+void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]);
+
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
 
@@ -242,13 +246,22 @@ int main() {
         else animacion = false;
 
 
-        tiempo--;
+        if(moto_get_posicionx(player)>=4200){
+        imprimir_goal(cuadro,teselas);
+        //Hay que cortar la logica del juego(En una funcion?)
+        }
 
         if(tiempo<=0){
-            return 0;//Gameover=true;
+            imprimir_gameover(cuadro, teselas);
+            //Hay que cortar la logica del juego(En una funcion?)
+        }else{
+            tiempo--;
         }
+
+
+
         if(moto_get_posicionx(player)>=4200){
-            return 0;
+            //return 0;
             //display goal
         }
 
@@ -279,7 +292,7 @@ int main() {
         imagen_destruir(espejada);
 
         imprimir_textos(cuadro, teselas, player, tiempo);
-
+        
         imagen_pegar(cuadro, motarda, 162-18, 112 );
         imagen_destruir(motarda);
 
@@ -521,67 +534,67 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
         imagen_pegar_con_paleta(cuadro, teselas[(size_t)velocidad[j]],variablesx[j],variablesy[j], paleta_3[6]);
     }
 
-
-    size_t scorefijosx[21]={192,200,208,216,224,232,240,192,200,208,216,224,232,240,192,200,208,216,224,232,240};
-    size_t scorefijosy[21]={0,0,0,0,0,0,0,8,8,8,8,8,8,8,16,16,16,16,16,16,16};
+    size_t scorex=192;
+    size_t scorey=0;
 
     for(size_t scf=0;scf<7;scf++){
-        imagen_pegar_con_paleta(cuadro, teselas[0xb3+scf],scorefijosx[scf+7],scorefijosy[scf+7], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xb3+scf],scorex+8*scf,scorey+8, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0xb0],scorefijosx[0],scorefijosy[0], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0xba],scorefijosx[14],scorefijosy[14], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xb0],scorex,scorey, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xba],scorex,scorey+16, paleta_3[5]);
 
     for(size_t bordes=1;bordes<6;bordes++){
-        imagen_pegar_con_paleta(cuadro, teselas[0xb1],scorefijosx[bordes],scorefijosy[bordes], paleta_3[5]);
-        imagen_pegar_con_paleta(cuadro, teselas[0xbb],scorefijosx[14+bordes],scorefijosy[14+bordes], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xb1],scorex+8*bordes,scorey, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xbb],scorex+8*bordes,scorey+16, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0xb2],scorefijosx[6],scorefijosy[6], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0xbc],scorefijosx[20],scorefijosy[20], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xb2],scorex+6*8,scorey, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xbc],scorex+6*8,scorey+16, paleta_3[5]);
 
 
 
 
 
-    size_t topfijosx[15]={8,16,24,32,40,8,16,24,32,40,8,16,24,32,40};
-    size_t topfijosy[15]={0,0,0,0,0,8,8,8,8,8,16,16,16,16,16};
+
     
-
+    
+    size_t topfx=8;
+    size_t topfy=0;
 
     for(size_t tpf=0;tpf<5;tpf++){
-        imagen_pegar_con_paleta(cuadro, teselas[0x97+tpf],topfijosx[tpf+5],topfijosy[tpf+5], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x97+tpf],tpf*8+topfx,topfy+8, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0x94],topfijosx[0],topfijosy[0], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0x9c],topfijosx[10],topfijosy[10], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x94],topfx,topfy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x9c],topfx+16,topfy+16, paleta_3[5]);
 
     for(size_t bordes=1;bordes<4;bordes++){
-        imagen_pegar_con_paleta(cuadro, teselas[0x95],topfijosx[bordes],topfijosy[bordes], paleta_3[5]);
-        imagen_pegar_con_paleta(cuadro, teselas[0x9d],topfijosx[10+bordes],topfijosy[10+bordes], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x95],topfx+8*bordes,topfy, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x9d],topfx+8*bordes,topfy+16, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0x96],topfijosx[4],topfijosy[4], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0x9e],topfijosx[14],topfijosy[14], paleta_3[5]);
-
-    size_t timefijosx[18]={136,144,152,160,168,176,136,144,152,160,168,176,136,144,152,160,168,176};
-    size_t timefijosy[18]={0,0,0,0,0,0,8,8,8,8,8,8,16,16,16,16,16,16};
+    imagen_pegar_con_paleta(cuadro, teselas[0x96],topfx+4*8,topfy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x9e],topfx+4*8,topfy+16, paleta_3[5]);
 
 
+
+    size_t postiempox= 136;
+    size_t postiempoy= 0;
     for(size_t t=0;t<6;t++){
-        imagen_pegar_con_paleta(cuadro, teselas[0xa3+t],timefijosx[t+6],timefijosy[t+6], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xa3+t],postiempox+8*t,postiempoy+8, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0xa0],timefijosx[0],timefijosy[0], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0xa9],timefijosx[13],timefijosy[13], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xa0],postiempox,postiempoy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xa9],postiempox+8,postiempoy+16, paleta_3[5]);
 
     for(size_t bordes=1;bordes<5;bordes++){
-        imagen_pegar_con_paleta(cuadro, teselas[0xa1],timefijosx[bordes],timefijosy[bordes], paleta_3[5]);
-        imagen_pegar_con_paleta(cuadro, teselas[0x9d],timefijosx[12+bordes],timefijosy[12+bordes], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xa1],postiempox+8*bordes,postiempoy, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x9d],postiempox+8*bordes,postiempoy+16, paleta_3[5]);
     }
 
-    imagen_pegar_con_paleta(cuadro, teselas[0xa2],timefijosx[5],timefijosy[5], paleta_3[5]);
-    imagen_pegar_con_paleta(cuadro, teselas[0xab],timefijosx[17],timefijosy[17], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xa2],postiempox+5*8,postiempoy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xab],postiempox+5*8,postiempoy+16, paleta_3[5]);
 
 
     size_t topx[7]={44,52,60,68,76,84,92};
@@ -649,11 +662,43 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     for(size_t t =0;t<7;t++){
         imagen_pegar_con_paleta(cuadro, teselas[(size_t)posicion[t]],posx[t],posy[t], paleta_3[6]);
     }*/
+}
 
+void imprimir_gameover(imagen_t* cuadro, imagen_t *teselas[]){
 
-
+    for(size_t g=0;g<16;g++){
+        imagen_pegar_con_paleta(cuadro, teselas[0x60+g],98+g*8,80, paleta_3[8]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x70+g],98+g*8,88, paleta_3[8]);
+    }
 
 }
+void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]){
+
+    imagen_t *goal=imagen_generar(64, 20,0);
+
+    for(size_t g=0;g<8;g++){
+        imagen_pegar_con_paleta(goal, teselas[0xe0+g],g*8,0, paleta_4[25]);
+        imagen_pegar_con_paleta(goal, teselas[0xe8+g],g*8,8, paleta_4[25]);
+    }
+    imagen_t *goalesc=imagen_escalar(goal,160, 50);
+
+    imagen_pegar(cuadro,goalesc,82,60);
+    imagen_destruir(goal);
+    imagen_destruir(goalesc);
+}
+/*void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[], size_t teselainicial1,size_t teselainicial2,size_t largo, size_t posx[],size_t posy[]){
+
+    for(size_t g=0;g<largo;g++){
+        imagen_pegar_con_paleta(cuadro, teselas[teselainicial1+g],posx[g],posy[g], paleta_3[8]);
+        imagen_pegar_con_paleta(cuadro, teselas[teselainicial2+g],posx[largo+g],posy[largo+g], paleta_3[8]);
+    }
+
+}*/
+
+
+
+
+
 
 float posicion_v (float d)
 {
