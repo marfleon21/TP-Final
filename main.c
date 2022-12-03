@@ -26,7 +26,7 @@ bool ROM_leer_figuras(uint16_t * output);
 
 // bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
 bool moto_leer_de_figuras(imagen_t *output[7], imagen_t *input[13]);
-bool figuras_generar(imagen_t *output[13], uint16_t *input) ;
+bool figuras_generar_imagenes(imagen_t *output[13], uint16_t *input) ;
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
@@ -133,7 +133,7 @@ int main() {
         return 1;
     }
     imagen_t *figuras_dibujos[13];
-    if (!figuras_generar(figuras_dibujos, rom))
+    if (!figuras_generar_imagenes(figuras_dibujos, rom))
     {
         fprintf(stderr, "no se pudieron generar las figuras\n");
         return 1;
@@ -340,7 +340,7 @@ int main() {
     moto_destruir(player);
     for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
         imagen_destruir(teselas[i]);
-    for(size_t i = 0; i < 13; i++)
+    for(size_t i = 4; i < 13; i++)
         imagen_destruir(figuras_dibujos[i]);
     // END código del alumno
 
@@ -453,7 +453,8 @@ bool leer_ruta(char *rom,imagen_t *ruta){
 
         return true;
     }
-bool figuras_generar (imagen_t *output[13], uint16_t *input)
+
+bool figuras_generar_imagenes (imagen_t *output[13], uint16_t *input)
 {
     size_t anchos[13] = {36, 36, 46, 60, 46, 96, 136, 63, 118, 144, 66, 244, 198};
     size_t altos[13] = {73, 70, 63, 54, 188, 112, 76, 146, 114, 110, 201, 48, 48};
@@ -478,37 +479,37 @@ bool figuras_generar (imagen_t *output[13], uint16_t *input)
     
      for(size_t n = 0; n < 13 ; n++)
     {
-        printf ("now on pic %lu\n", n);
+        // printf ("now on pic %lu\n", n);
         size_t actual = ubicaciones[n];
         
         for (size_t f = 0, c; f < altos[n]; f++)
         {
-            printf ("now on line %lu\n", f);
-            for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));/* c++, */ actual++)
+            // printf ("now on line %lu\n", f);
+            for (c = 0;!((((input[actual] & 0xf) == 0xf) ) && ((input[actual - 1] & 0xf) != 0xf)); actual++)
             {
                 
                 for(size_t p = 0; p < 4; p++)
                 {
-                    if (((input[actual - 1] & 0xff) == 0xf) && ((input[actual] & 0xff) == 0xf))
+                    if (((input[actual - 1] & 0xf) == 0xf) && ((input[actual] & 0xf) == 0xf))
                         break;
 
                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-                    printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
+                    // printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
                     c++;
                 }
-                puts(" ");
+                // puts(" ");
             }
 
             for(size_t p = 0; p < 2; p++)
                 {
                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-                    printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
+                    // printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
 
                     c++;
                 }
-                puts(" ");
+                // puts(" ");
             actual++;
         }
     } 
