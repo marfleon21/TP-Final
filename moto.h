@@ -35,7 +35,8 @@ float moto_get_posicionx(moto_t *moto);
 float moto_get_posiciony(moto_t *moto);
 //aumenta la posicion de la moto en 'velocidad' unidades de posicion, tambien desacelera la moto una ud. de velocidad
 void moto_avanzar(moto_t *moto);
-uint8_t moto_intensidad_de_giro(moto_t *moto);
+//devuelve < 0 si gira a la izquierda, > 0 si gira a la derecha o 0 si va derecho
+int moto_get_direccion_de_giro(moto_t *moto);
 bool moto_esta_frenando(moto_t * moto);
 //libera la memoria que contiene a la moto
 void moto_destruir(moto_t *moto);

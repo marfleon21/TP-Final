@@ -18,11 +18,15 @@ const pixel_t colores_ruta[4][16] = {
     //                               /      /            /                                  /       /           / 
 };
 
+size_t scr=0;
+
 bool leer_teselas(imagen_t *teselas[]);
 
 bool ROM_leer_figuras(uint16_t * output);
 
-bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
+// bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
+bool moto_leer_de_figuras(imagen_t *output[7], imagen_t *input[13]);
+bool figuras_generar(imagen_t *output[13], uint16_t *input) ;
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
@@ -72,6 +76,7 @@ int main() {
     bool doblar_izquierda = false;
     bool animacion = false;
     float tiempo=75*JUEGO_FPS;
+    
     //bool gameover=false;
 
 
@@ -127,16 +132,22 @@ int main() {
         fprintf(stderr, "no se pudieron leer las ROMs\n");
         return 1;
     }
+    imagen_t *figuras_dibujos[13];
+    if (!figuras_generar(figuras_dibujos, rom))
+    {
+        fprintf(stderr, "no se pudieron generar las figuras\n");
+        return 1;
+    }
     imagen_t * moto_figuras[7];
-    if (!moto_leer_de_rom(moto_figuras, rom))
+    if (!moto_leer_de_figuras(moto_figuras, figuras_dibujos))
     {
         fprintf(stderr, "no se leyó la figura de la moto");
         return 1;
     }
     moto_t * player = moto_init(moto_figuras);
-    char *nombres[6] = {"moto0.ppm", "moto1.ppm", "moto2.ppm", "moto3.ppm", "moto4.ppm", "moto5.ppm"};
-    for (size_t i = 0; i < 6; i++)
-        imagen_guardar_ppm((moto_figuras[i]), nombres[i], pixel12_a_rgb);
+    // char *nombres[6] = {"moto0.ppm", "moto1.ppm", "moto2.ppm", "moto3.ppm", "moto4.ppm", "moto5.ppm"};
+    // for (size_t i = 0; i < 6; i++)
+    //     imagen_guardar_ppm((moto_figuras[i]), nombres[i], pixel12_a_rgb);
 //------------------------------------------------------------------------------------------
 
     // END código del alumno
@@ -329,6 +340,8 @@ int main() {
     moto_destruir(player);
     for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
         imagen_destruir(teselas[i]);
+    for(size_t i = 0; i < 13; i++)
+        imagen_destruir(figuras_dibujos[i]);
     // END código del alumno
 
     SDL_DestroyRenderer(renderer);
@@ -440,15 +453,14 @@ bool leer_ruta(char *rom,imagen_t *ruta){
 
         return true;
     }
-
-bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
+bool figuras_generar (imagen_t *output[13], uint16_t *input)
 {
-    size_t anchos[7] = {36, 36, 46, 60, 36, 46, 60};
-    size_t altos[7] = {73, 70, 63, 54, 70, 63, 54};
-    size_t ubicaciones[7] = {532, 5670, 11284, 17215, 5670, 11284, 17215};
+    size_t anchos[13] = {36, 36, 46, 60, 46, 96, 136, 63, 118, 144, 66, 244, 198};
+    size_t altos[13] = {73, 70, 63, 54, 188, 112, 76, 146, 114, 110, 201, 48, 48};
+    size_t ubicaciones[13] = {532, 5670, 11284, 17215, 50116, 37390, 69464, 82922, 89102, 119280, 108724, 114518, 127098};
 
     
-    for (size_t i = 0; i < 4; i++)
+    for (size_t i = 0; i < 13; i++)
     {
         output[i] = imagen_generar(anchos[i], altos[i], 0);
         if (output[i] == NULL)
@@ -464,12 +476,14 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
     
     
     
-     for(size_t n = 0; n < 4 ; n++)
+     for(size_t n = 0; n < 13 ; n++)
     {
+        printf ("now on pic %lu\n", n);
         size_t actual = ubicaciones[n];
         
         for (size_t f = 0, c; f < altos[n]; f++)
         {
+            printf ("now on line %lu\n", f);
             for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));/* c++, */ actual++)
             {
                 
@@ -480,26 +494,111 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
 
                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-
+                    printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
                     c++;
                 }
+                puts(" ");
             }
 
             for(size_t p = 0; p < 2; p++)
                 {
                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
+                    printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
 
                     c++;
                 }
+                puts(" ");
             actual++;
         }
     } 
-    for (size_t i = 4; i < 7; i++)
-        output[i] = imagen_espejar(output[i - 3]);
+
 
     return true;
 }
+
+bool moto_leer_de_figuras(imagen_t *output[7], imagen_t *input[13])
+{
+    for (size_t i = 0; i < 4; i++)
+    {
+        output[i] = input[i];
+        if (output [i] == NULL) return false;
+    }
+
+        for (size_t i = 1; i < 4; i++)
+    {
+        output[i+3] = imagen_espejar(input[i]);
+        if (output[i+3] == NULL){
+            for (size_t j = 0;j<i; j++ )
+            {
+                imagen_destruir(output[i+3]);
+            }
+
+            return NULL;
+        }
+    }
+
+    return true;
+}
+// bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
+// {
+//     size_t anchos[7] = {36, 36, 46, 60, 36, 46, 60};
+//     size_t altos[7] = {73, 70, 63, 54, 70, 63, 54};
+//     size_t ubicaciones[7] = {532, 5670, 11284, 17215, 5670, 11284, 17215};
+
+    
+//     for (size_t i = 0; i < 4; i++)
+//     {
+//         output[i] = imagen_generar(anchos[i], altos[i], 0);
+//         if (output[i] == NULL)
+//         {
+//             for (size_t j = 0; j < i; j++)
+//             {
+//                 imagen_destruir(output[j]);
+//             }
+//             return false;
+//         }
+
+//     }
+    
+    
+    
+//      for(size_t n = 0; n < 4 ; n++)
+//     {
+//         size_t actual = ubicaciones[n];
+        
+//         for (size_t f = 0, c; f < altos[n]; f++)
+//         {
+//             for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));/* c++, */ actual++)
+//             {
+                
+//                 for(size_t p = 0; p < 4; p++)
+//                 {
+//                     if (((input[actual - 1] & 0xff) == 0xf) && ((input[actual] & 0xff) == 0xf))
+//                         break;
+
+//                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
+//                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
+
+//                     c++;
+//                 }
+//             }
+
+//             for(size_t p = 0; p < 2; p++)
+//                 {
+//                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
+//                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
+
+//                     c++;
+//                 }
+//             actual++;
+//         }
+//     } 
+//     for (size_t i = 4; i < 7; i++)
+//         output[i] = imagen_espejar(output[i - 3]);
+
+//     return true;
+// }
 
 void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float tiempo)
 {
@@ -521,8 +620,12 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
 
 
     char score[7]={0};
-    //hay que implementar la formula score
-    size_t scr=9999999;
+    //velocidad = (xfinal - xinicial)/(tfinal - tinicial) = (xfinal - xinicial)/1ud.tiempo = dx
+    
+    if (moto_get_velocidad(player) >117)
+        scr*=(size_t)((3.13 * moto_get_velocidad(player) - 240)/125);
+    else if (moto_get_posiciony(player) < 213 && moto_get_posiciony(player) > -213)
+        scr+=125 * moto_get_posicionx(player);
     sprintf(score, "%zd", scr);
 
     for(size_t s =0;s<7;s++){
