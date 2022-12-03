@@ -26,7 +26,7 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input);
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
-void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[], moto_t *player);
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[], moto_t *player, float tiempo);
 
 float posicion_v (float d);
 
@@ -39,6 +39,12 @@ float desplazamiento_uc (float uc_anterior, float r, float v);
 float posicion_u (float posicion_y, float v, float ur);
 
 float distancia_de_moto (float v);
+
+bool leer_ruta(char *rom,imagen_t *ruta);
+
+void imprimir_gameover(imagen_t* cuadro, imagen_t *teselas[]);
+
+void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]);
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -65,6 +71,8 @@ int main() {
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
     bool animacion = false;
+    float tiempo=75*JUEGO_FPS;
+    //bool gameover=false;
 
 
     //size_t rutaactual=0;
@@ -236,6 +244,27 @@ int main() {
         if(!animacion) 
             animacion = true;
         else animacion = false;
+
+
+        if(moto_get_posicionx(player)>=4200){
+        imprimir_goal(cuadro,teselas);
+        //Hay que cortar la logica del juego(En una funcion?)
+        }
+
+        if(tiempo<=0){
+            imprimir_gameover(cuadro, teselas);
+            //Hay que cortar la logica del juego(En una funcion?)
+        }else{
+            tiempo--;
+        }
+
+
+
+        if(moto_get_posicionx(player)>=4200){
+            //return 0;
+            //display goal
+        }
+
         
         
 
@@ -252,7 +281,7 @@ int main() {
         //dibujar ruta
 
         imagen_t *ruta= imagen_generar(512,128,0);
-            imagen_leer_ruta("roms/6840.rom",ruta,0);
+            leer_ruta("roms/6840.rom",ruta);
 
         imagen_t *espejada=imagen_espejar(ruta);
 
@@ -262,50 +291,10 @@ int main() {
         imagen_destruir(ruta);
         imagen_destruir(espejada);
 
-        imprimir_textos(cuadro, teselas, player);
-
+        imprimir_textos(cuadro, teselas, player, tiempo);
+        
         imagen_pegar(cuadro, motarda, 162-18, 112 );
         imagen_destruir(motarda);
-
-
-        //______________manejo el velocimetro y el puntaje por aca ________________
-
-        size_t topx[7]={44,52, 60, 68, 76, 84, 92};
-        size_t topy[7]={8,8,8,8,8,8,8};
-
-        char top[7]={0};
-        size_t topscore= 1000000;
-
-        char score[7]={0};
-        //hay que implementar la formula score
-        size_t scr=9999999;
-        sprintf(score, "%zd", scr);
-
-        if(scr>topscore){
-            topscore=scr;
-        }
-        sprintf(top, "%zd", topscore);
-
-        for(size_t t =0;t<7;t++){
-            imagen_pegar_con_paleta(cuadro, teselas[(size_t)top[t]],topx[t],topy[t], paleta_3[6]);
-        }
-
-        size_t variablesx[11]={248, 256, 264 ,272, 244, 252, 260, 268, 276, 284, 292};
-        size_t variablesy[11]={24,24,24,24,8,8,8,8,8,8,8};
-        for(size_t s =0;s<7;s++){
-            imagen_pegar_con_paleta(cuadro, teselas[(size_t)score[s]],variablesx[s+4],variablesy[s+4], paleta_3[6]);
-        }
-        
-        char velocidad[5]={0};
-        int vel;
-        if (!(SDL_GetTicks()%3))
-            vel=(int) moto_get_velocidad(player);
-        sprintf(velocidad, "%i",vel );
-
-        for(size_t j =0;j<4;j++){
-            imagen_pegar_con_paleta(cuadro, teselas[(size_t)velocidad[j]],variablesx[j],variablesy[j], paleta_3[6]);
-        }
-        //______________manejo el velocimetro por aca para que se vea fluido________________
 
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
@@ -404,7 +393,7 @@ bool ROM_leer_figuras(uint16_t * output)
     return true;
 }
 
-bool imagen_leer_ruta(char *rom,imagen_t *ruta,int shift){
+bool leer_ruta(char *rom,imagen_t *ruta){
     uint8_t pixelaux, leidos, aux=0;
 
         FILE *archivo=fopen("roms/6840.rom","rb");
@@ -512,25 +501,155 @@ bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
     return true;
 }
 
-void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player)
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float tiempo)
 {
-    size_t letras[25] = {'T','O','P','T','I','M','E','S','C','O','R','E','S','P','E','E','D', '.', '.','K','M'};
-    size_t iniciosx[25] = {16, 24, 32, 144, 152, 160, 168, 200, 208, 216, 224, 232, 202, 210, 218, 226, 234, 242, 242, 288, 296};
-    size_t iniciosy[25] = {8,8,8,8,8,8,8,8,8,8,8,8,24,24,24,24,24,24,20,24,24};
 
-    for (size_t i = 0; i < 21; i++)
+    size_t letras[7] = {'S','P','E','E','D','K','M'};
+    size_t iniciosx[7] =  {202, 210, 218, 226, 234, 276, 284};
+    size_t iniciosy[7] = {24,24,24,24,24,24,24};
+
+    for (size_t i = 0; i < 7; i++)
     {
         imagen_pegar_con_paleta(cuadro, teselas[letras[i]], iniciosx[i], iniciosy[i], paleta_3[6]);
     }
 
-    uint32_t tempo = 75 - SDL_GetTicks()/1000;
-    imagen_pegar_con_paleta(cuadro, imagen_escalar(teselas['0'+(tempo/10)], 8, 16), 152, 24, paleta_3[6]);
-    imagen_pegar_con_paleta(cuadro, imagen_escalar(teselas['0'+(tempo%10)], 8, 16), 160, 24, paleta_3[6]);
+    char velocidad[5]={0};
+    size_t variablesx[11]={252, 260, 268 ,276, 248, 256, 264, 272, 280, 288, 296};
+    size_t variablesy[11]={24,24,24,24,8,8,8,8,8,8,8};
+    int vel=(int) moto_get_velocidad(player);
+    sprintf(velocidad, "%i",vel );
+
+
+    char score[7]={0};
+    //hay que implementar la formula score
+    size_t scr=9999999;
+    sprintf(score, "%zd", scr);
+
+    for(size_t s =0;s<7;s++){
+        imagen_pegar_con_paleta(cuadro, teselas[(size_t)score[s]],variablesx[s+4],variablesy[s+4], paleta_3[6]);
+    }
+
+
+    for(size_t j =0;j<4;j++){
+        imagen_pegar_con_paleta(cuadro, teselas[(size_t)velocidad[j]],variablesx[j],variablesy[j], paleta_3[6]);
+    }
+
+    size_t scorex=192;
+    size_t scorey=0;
+
+    for(size_t scf=0;scf<7;scf++){
+        imagen_pegar_con_paleta(cuadro, teselas[0xb3+scf],scorex+8*scf,scorey+8, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0xb0],scorex,scorey, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xba],scorex,scorey+16, paleta_3[5]);
+
+    for(size_t bordes=1;bordes<6;bordes++){
+        imagen_pegar_con_paleta(cuadro, teselas[0xb1],scorex+8*bordes,scorey, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0xbb],scorex+8*bordes,scorey+16, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0xb2],scorex+6*8,scorey, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xbc],scorex+6*8,scorey+16, paleta_3[5]);
+
+
+
+
+
+
+    
+    
+    size_t topfx=8;
+    size_t topfy=0;
+
+    for(size_t tpf=0;tpf<5;tpf++){
+        imagen_pegar_con_paleta(cuadro, teselas[0x97+tpf],tpf*8+topfx,topfy+8, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0x94],topfx,topfy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x9c],topfx+16,topfy+16, paleta_3[5]);
+
+    for(size_t bordes=1;bordes<4;bordes++){
+        imagen_pegar_con_paleta(cuadro, teselas[0x95],topfx+8*bordes,topfy, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x9d],topfx+8*bordes,topfy+16, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0x96],topfx+4*8,topfy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x9e],topfx+4*8,topfy+16, paleta_3[5]);
+
+
+
+    size_t postiempox= 136;
+    size_t postiempoy= 0;
+    for(size_t t=0;t<6;t++){
+        imagen_pegar_con_paleta(cuadro, teselas[0xa3+t],postiempox+8*t,postiempoy+8, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0xa0],postiempox,postiempoy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xa9],postiempox+8,postiempoy+16, paleta_3[5]);
+
+    for(size_t bordes=1;bordes<5;bordes++){
+        imagen_pegar_con_paleta(cuadro, teselas[0xa1],postiempox+8*bordes,postiempoy, paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x9d],postiempox+8*bordes,postiempoy+16, paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0xa2],postiempox+5*8,postiempoy, paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0xab],postiempox+5*8,postiempoy+16, paleta_3[5]);
+
+
+    size_t topx[7]={44,52,60,68,76,84,92};
+    size_t topy[7]={8,8,8,8,8,8,8};
+
+    char top[7]={0};
+    size_t topscore= 1000000;
+
+    if(scr>topscore){
+        topscore=scr;
+    }
+    sprintf(top, "%zd", topscore);
+
+    for(size_t t =0;t<7;t++){
+        imagen_pegar_con_paleta(cuadro, teselas[(size_t)top[t]],topx[t],topy[t], paleta_3[6]);
+    }
+
+    size_t tiempox[4]={152, 152, 160, 160};
+    size_t tiempoy[4]={24, 32, 24, 32};
+
+    
+    size_t tiempo1=(size_t)(tiempo/(JUEGO_FPS*10))%10;
+    size_t tiempo2=(size_t)(tiempo/JUEGO_FPS)%10;
+
+    imagen_pegar_con_paleta(cuadro, teselas[0x80+(2*tiempo1)],tiempox[0],tiempoy[0], paleta_3[6]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x81+(2*tiempo1)],tiempox[1],tiempoy[1], paleta_3[6]);
+
+    imagen_pegar_con_paleta(cuadro, teselas[0x80+(2*tiempo2)],tiempox[2],tiempoy[2], paleta_3[6]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x81+(2*tiempo2)],tiempox[3],tiempoy[3], paleta_3[6]);
+
+    //esto podria usar una funcion auxiliar pero hay muchos casos especiales
+
+    /*void imprimirtextoespecial(size_t medio, size_t bordes, size_t cantteselas ,size_t posx[], size_t posy[],size_t tesmedio){
+    
+    for(size_t i=0;i<medio;i++){
+        imagen_pegar_con_paleta(cuadro, teselas[tesmedio+i],topfijosx[i+cantteselas/3],topfijosy[i+cantteselas/3], paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[tesmedio-1],posx[0],posy[0], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[tesmedio+((float)cantteselas/3)],posx[10],posy[10], paleta_3[5]);
+
+    for(size_t bordes=1;bordes<4;bordes++){
+        imagen_pegar_con_paleta(cuadro, teselas[0x95],posx[bordes],posy[bordes], paleta_3[5]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x9d],posx[10+bordes],posy[10+bordes], paleta_3[5]);
+    }
+
+    imagen_pegar_con_paleta(cuadro, teselas[0x96],posx[4],posy[4], paleta_3[5]);
+    imagen_pegar_con_paleta(cuadro, teselas[0x9e],posx[14],posy[14], paleta_3[5]);
+    }*/
+
 
     //Por si queres ver la posicion x en lugar del top
     
     /*
-    size_t posxx[7]={44,52, 60, 68, 76, 84, 92};
+    size_t posx[7]={44,52, 60, 68, 76, 84, 92};
     size_t posy[7]={8,8,8,8,8,8,8};
 
     char posicion[7]={0};
@@ -542,10 +661,44 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player)
 
     for(size_t t =0;t<7;t++){
         imagen_pegar_con_paleta(cuadro, teselas[(size_t)posicion[t]],posx[t],posy[t], paleta_3[6]);
+    }*/
+}
+
+void imprimir_gameover(imagen_t* cuadro, imagen_t *teselas[]){
+
+    for(size_t g=0;g<16;g++){
+        imagen_pegar_con_paleta(cuadro, teselas[0x60+g],98+g*8,80, paleta_3[8]);
+        imagen_pegar_con_paleta(cuadro, teselas[0x70+g],98+g*8,88, paleta_3[8]);
     }
 
-*/
 }
+void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]){
+
+    imagen_t *goal=imagen_generar(64, 20,0);
+
+    for(size_t g=0;g<8;g++){
+        imagen_pegar_con_paleta(goal, teselas[0xe0+g],g*8,0, paleta_4[25]);
+        imagen_pegar_con_paleta(goal, teselas[0xe8+g],g*8,8, paleta_4[25]);
+    }
+    imagen_t *goalesc=imagen_escalar(goal,160, 50);
+
+    imagen_pegar(cuadro,goalesc,82,60);
+    imagen_destruir(goal);
+    imagen_destruir(goalesc);
+}
+/*void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[], size_t teselainicial1,size_t teselainicial2,size_t largo, size_t posx[],size_t posy[]){
+
+    for(size_t g=0;g<largo;g++){
+        imagen_pegar_con_paleta(cuadro, teselas[teselainicial1+g],posx[g],posy[g], paleta_3[8]);
+        imagen_pegar_con_paleta(cuadro, teselas[teselainicial2+g],posx[largo+g],posy[largo+g], paleta_3[8]);
+    }
+
+}*/
+
+
+
+
+
 
 float posicion_v (float d)
 {
