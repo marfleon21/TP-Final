@@ -28,7 +28,7 @@ int get_posiciony_de_pegado(const struct figura_en_ruta figuras_en_ruta[], const
     return figuras_en_ruta[ruta.indice_figura].y;
 }
 
-int ruta_get_r (struct ruta ruta)
+float ruta_get_r (struct ruta ruta)
 {
     return ruta.radio_curva;
 }
