@@ -401,7 +401,7 @@ int main() {
                 imagen_destruir(cuadro);
                 return 1;
             }
-         printf ("%d", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]));
+        //  printf ("%d", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]));
         puts("a");
         imagen_t *espejada=imagen_espejar(ruta_imagen);
         if (espejada == NULL)
@@ -426,8 +426,8 @@ int main() {
 
         imagen_destruir(ruta_imagen);
         imagen_destruir(espejada);
-        printf ("%d", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]));
-        imagen_pegar(cuadro, figura_actual, 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 112);
+        /*printf ("%d",  160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)])); */
+        imagen_pegar(cuadro, figura_actual, 30/* 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) */, 112/*escribir posicion en X de las rutas que va imprimiendo*/);
         imagen_destruir(figura_actual);
         puts("impresa figura actual");
 
