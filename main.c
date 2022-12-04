@@ -42,6 +42,8 @@ void imprimir_gameover(imagen_t* cuadro, imagen_t *teselas[]);
 
 void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]);
 
+void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras);
+
 size_t scr=0;
 
 int main() {
@@ -305,19 +307,37 @@ int main() {
         //Hay que cortar la logica del juego(En una funcion?)
         
 
-        if(tiempo<=0){
-            imprimir_gameover(cuadro, teselas);
-            imprimir_goal(cuadro,teselas);
-            imagen_destruir (cuadro);
-            imagen_destruir(pasto);
-            imagen_destruir(pasto_estirado);
-        break;
+        if(tiempo<=1){
+            puts("timeout");
+            moto_set_velocidad(player, 0);
+            imprimir_gameover(cuadro,teselas);
+            enderezar (player);
+            xf1 = 320;
+            xf2 = 320;
         }else{
             tiempo--;
         }
+        if (moto_get_posicionx(player)> 4150)
+        {
+            puts("llegue");
+            moto_set_velocidad(player, 0);
+            imprimir_goal(cuadro, teselas);
+            tiempo++;
+            enderezar (player);
+            xf1 = 320;
+            xf2 = 320;
+        }
 
-
+        // if (get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) < 0 && (int)moto_get_posiciony(player) < 50 + get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]))
+        // {
+        //     moto_girar_derecha(player);
+        //         xf1 -= 5.0;
+        //         xf2 -= 5.0 * 0.75;
+        //         moto_set_velocidad(player, 0);
+        // }
         moto_avanzar(player);
+
+
         if(!(((size_t)moto_get_posicionx(player)/2)%4)){
             if(animacion==true){
                 animacion=false;
@@ -326,8 +346,7 @@ int main() {
             }
         }
 
-
-
+        
         imagen_t *motarda = moto_dibujar(player, paleta_4[animacion + 2*moto_esta_frenando(player)]);
             if (motarda == NULL){
                 imagen_destruir(fondo1);
@@ -344,22 +363,8 @@ int main() {
                 return 1;
             }
 
-        imagen_t *figura_actual = dibujar_figura(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)], figuras_dibujos+4, paleta_4);
-                if (figura_actual == NULL)
-            {
-                imagen_destruir(fondo1);
-                imagen_destruir(fondo2);
-                free(rom);
-                moto_destruir(player);
-                for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
-                    imagen_destruir(teselas[i]);
-                for(size_t i = 4; i < 13; i++)
-                    imagen_destruir(figuras_dibujos[i]);
-                free (motarda);
-                imagen_destruir(cuadro);
-                return 1;
-            }
-            //puts("hay figura actual");            
+        
+            
 
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
         imagen_pegar(cuadro, fondo2, xf2, 64);
@@ -367,9 +372,8 @@ int main() {
 
         imagen_destruir(pasto_estirado);
 
-        
-        //dibujar ruta
-
+            //dibujar ruta
+    
         imagen_t *ruta_imagen= imagen_generar(512,128,0);
         if (ruta_imagen == NULL)
             {
@@ -382,7 +386,7 @@ int main() {
                 for(size_t i = 4; i < 13; i++)
                     imagen_destruir(figuras_dibujos[i]);
                 imagen_destruir (motarda);
-                imagen_destruir(figura_actual);
+                
                 imagen_destruir(cuadro);
                 return 1;
             }     
@@ -398,7 +402,6 @@ int main() {
                 for(size_t i = 4; i < 13; i++)
                     imagen_destruir(figuras_dibujos[i]);
                 imagen_destruir (motarda);
-                imagen_destruir(figura_actual);
                 imagen_destruir(ruta_imagen);
                 imagen_destruir(cuadro);
                 return 1;
@@ -415,7 +418,6 @@ int main() {
                 for(size_t i = 4; i < 13; i++)
                     imagen_destruir(figuras_dibujos[i]);
                 imagen_destruir (motarda);
-                imagen_destruir(figura_actual);
                 imagen_destruir(ruta_imagen);
                 imagen_destruir(cuadro);
                 return 1;
@@ -433,11 +435,11 @@ int main() {
                 for(size_t i = 4; i < 13; i++)
                     imagen_destruir(figuras_dibujos[i]);
                 imagen_destruir (motarda);
-                imagen_destruir(figura_actual);
                 imagen_destruir(ruta_imagen);
                 imagen_destruir(espejada);
                 imagen_destruir(cuadro);
                 return 1;
+                
             }
 
 //pegar ruta por partes con movimiento
@@ -457,8 +459,9 @@ int main() {
         imagen_destruir(espejada);
         imagen_destruir(filaruta);
 
-        imagen_pegar(cuadro, figura_actual, 30/* 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) */, 112/*escribir posicion en X de las rutas que va imprimiendo*/);
-        imagen_destruir(figura_actual);
+        iterar_figuras(cuadro, player, figuras_dibujos+4);
+        // imagen_pegar(cuadro, figura_actual, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0) , 112/*escribir posicion en X de las rutas que va imprimiendo*/);
+        // printf ("la figura con y = %d se va a pegar en %.2f\n", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0));
 
         imprimir_textos(cuadro, teselas, player, tiempo);
         
@@ -478,7 +481,6 @@ int main() {
                 for(size_t i = 4; i < 13; i++)
                     imagen_destruir(figuras_dibujos[i]);
                 imagen_destruir (motarda);
-                imagen_destruir(figura_actual);
                 imagen_destruir(ruta_imagen);
                 imagen_destruir(cuadro);
                 imagen_destruir(espejada);
@@ -720,66 +722,6 @@ bool moto_leer_de_figuras(imagen_t *output[7], imagen_t *input[13])
 
     return true;
 }
-// bool moto_leer_de_rom (imagen_t *output[7], uint16_t *input)
-// {
-//     size_t anchos[7] = {36, 36, 46, 60, 36, 46, 60};
-//     size_t altos[7] = {73, 70, 63, 54, 70, 63, 54};
-//     size_t ubicaciones[7] = {532, 5670, 11284, 17215, 5670, 11284, 17215};
-
-    
-//     for (size_t i = 0; i < 4; i++)
-//     {
-//         output[i] = imagen_generar(anchos[i], altos[i], 0);
-//         if (output[i] == NULL)
-//         {
-//             for (size_t j = 0; j < i; j++)
-//             {
-//                 imagen_destruir(output[j]);
-//             }
-//             return false;
-//         }
-
-//     }
-    
-    
-    
-//      for(size_t n = 0; n < 4 ; n++)
-//     {
-//         size_t actual = ubicaciones[n];
-        
-//         for (size_t f = 0, c; f < altos[n]; f++)
-//         {
-//             for (c = 0;!((((input[actual] & 0xff) == 0xf) ) && ((input[actual - 1] & 0xff) != 0xf));/* c++, */ actual++)
-//             {
-                
-//                 for(size_t p = 0; p < 4; p++)
-//                 {
-//                     if (((input[actual - 1] & 0xff) == 0xf) && ((input[actual] & 0xff) == 0xf))
-//                         break;
-
-//                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
-//                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-
-//                     c++;
-//                 }
-//             }
-
-//             for(size_t p = 0; p < 2; p++)
-//                 {
-//                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
-//                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-
-//                     c++;
-//                 }
-//             actual++;
-//         }
-//     } 
-//     for (size_t i = 4; i < 7; i++)
-//         output[i] = imagen_espejar(output[i - 3]);
-
-//     return true;
-// }
-
 
 void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float tiempo)
 {
@@ -808,7 +750,10 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     else if(moto_get_posiciony(player) < 215 && moto_get_posiciony(player) > -215){
         scr+=125 * moto_get_deltax(player);
     }
+    // printf ("%.2f\n", pow(2, 8 * sizeof (size_t)));
+    // if (scr > pow(2, (8 * sizeof (size_t))-1))
 
+        scr = 0;
     sprintf(score, "%zd", scr);
 
     for(size_t s =0;s<7;s++){
@@ -838,13 +783,6 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     imagen_pegar_con_paleta(cuadro, teselas[0xb2],scorex+6*8,scorey, paleta_3[5]);
     imagen_pegar_con_paleta(cuadro, teselas[0xbc],scorex+6*8,scorey+16, paleta_3[5]);
 
-
-
-
-
-
-    
-    
     size_t topfx=8;
     size_t topfy=0;
 
@@ -863,8 +801,6 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     imagen_pegar_con_paleta(cuadro, teselas[0x96],topfx+4*8,topfy, paleta_3[5]);
     imagen_pegar_con_paleta(cuadro, teselas[0x9e],topfx+4*8,topfy+16, paleta_3[5]);
 
-
-
     size_t postiempox= 136;
     size_t postiempoy= 0;
     for(size_t t=0;t<6;t++){
@@ -881,10 +817,6 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
 
     imagen_pegar_con_paleta(cuadro, teselas[0xa2],postiempox+5*8,postiempoy, paleta_3[5]);
     imagen_pegar_con_paleta(cuadro, teselas[0xab],postiempox+5*8,postiempoy+16, paleta_3[5]);
-
-
-    //size_t topx[7]={44,52,60,68,76,84,92};
-    //size_t topy[7]={8,8,8,8,8,8,8};
 
     size_t topx=44;
     size_t topy=8;
@@ -974,6 +906,30 @@ void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]){
     imagen_pegar(cuadro,goalesc,82,60);
     imagen_destruir(goal);
     imagen_destruir(goalesc);
+}
+
+void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras)
+{
+    float uc_anterior = 0;
+    for (size_t i = 0; i < 61; i++)
+    {
+        size_t x_actual = (size_t)moto_get_posicionx(player)+60-i;
+
+        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 60-i);
+        float ur = uc + desplazamiento_ul(moto_get_posiciony(player), 60-i);
+
+        imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
+        size_t h = (size_t)altura_h(imagen_get_ancho(figura), 60-i);
+        imagen_t *figura_escalada;
+        if (h > 3)
+            figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), 60-i));
+        else
+            figura_escalada = imagen_escalar(figura, 3, altura_h(imagen_get_alto(figura), 60-i));
+        imagen_pegar(cuadro, figura_escalada, 60-i, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), 60-i, ur));
+        imagen_destruir(figura);
+        imagen_destruir(figura_escalada);
+    }   
+        
 }
 
 

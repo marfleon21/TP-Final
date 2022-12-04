@@ -41,5 +41,9 @@ int moto_get_direccion_de_giro(moto_t *moto);
 bool moto_esta_frenando(moto_t * moto);
 //libera la memoria que contiene a la moto
 void moto_destruir(moto_t *moto);
+//setea la velocidad de la moto libre de las restricciones de moto_frenar
+void moto_set_velocidad(moto_t *moto, float vel);
+//setea la posicion e intensidad de giro a su posicion neutral
+void enderezar (moto_t *moto);
 
 #endif

@@ -23,8 +23,21 @@ imagen_t *dibujar_figura (const struct figura_en_ruta figuras_en_ruta[], const s
 
 int get_posiciony_de_pegado(const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta)
 {
+    if (ruta.indice_figura == 9999)
+        return 0;
     return figuras_en_ruta[ruta.indice_figura].y;
 }
+
+int ruta_get_r (struct ruta ruta)
+{
+    return ruta.radio_curva;
+}
+
+int ruta_get_figura_actual (struct ruta ruta)
+{
+    return ruta.indice_figura;
+}
+
 
 enum figura {ARBOL, CARTEL, ROCA, BELL, FORUM, DELFIN};
 

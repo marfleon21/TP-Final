@@ -27,7 +27,7 @@ moto_t *moto_init(imagen_t * sprites[7])
     moto_t *output = malloc(sizeof(moto_t));
     if (output == NULL)
         return NULL;
-    output->velocidad = 0;
+    output->velocidad = 1;
     output->posicionx = 0;
     output->posicionxanterior=0;
     output->posiciony = 0;
@@ -54,15 +54,6 @@ void moto_frenar(moto_t *moto, float intensidad)
     moto->frenando = 2;
     if (moto->velocidad > 80 + intensidad)
         moto->velocidad-=intensidad;
-
-    /* if (moto->status.direccion == GIRANDO_DERECHA)
-        (moto->status.direccion) = FRENANDO_Y_GIRANDO_DERECHA;
-
-    else if (moto->status.direccion == GIRANDO_DERECHA)
-        moto->status.direccion = FRENANDO_Y_GIRANDO_DERECHA;
-    
-    else if(moto->status.direccion == YENDO_DERECHO)
-        moto->status.direccion = FRENANDO_Y_YENDO_DERECHO; */
 }
 void moto_girar_izquierda(moto_t *moto)
 {
@@ -77,7 +68,10 @@ void moto_girar_izquierda(moto_t *moto)
         moto->status.intensidad++;
     moto->status.intensidad++;
         
-    moto->posiciony-=3 + 6 * (moto->status.intensidad - 2);
+    if (moto->posiciony >-435)
+        moto->posiciony-=3 + 6 * (moto->status.intensidad - 2);
+    else
+        moto->posiciony = -435;
 }
 void moto_girar_derecha(moto_t *moto)
 {
@@ -91,8 +85,10 @@ void moto_girar_derecha(moto_t *moto)
     if (moto->status.intensidad <3)
         moto->status.intensidad++;
     moto->status.intensidad++;
-        
-    moto->posiciony+=3 + 6 * (moto->status.intensidad - 2);
+    if (moto->posiciony < 435)
+        moto->posiciony+=3 + 6 * (moto->status.intensidad - 2);
+    else
+        moto->posiciony = 435;
 }
 
 
@@ -167,10 +163,22 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
     }
         
 }
+
+void moto_set_velocidad(moto_t *moto, float vel)
+{
+    moto->velocidad = vel;
+}
+
 void moto_chocar(moto_t *moto)
 {
-    //por 5 segundos
     moto->velocidad = 0;
+    while (-3 < moto->posiciony || moto->posiciony > 3)
+    {
+        if (moto->posiciony < 0)
+            moto_girar_derecha(moto);
+        else 
+            moto_girar_izquierda(moto);
+    }
 }
 float moto_get_velocidad(moto_t *moto)
 {
@@ -195,7 +203,7 @@ void moto_avanzar(moto_t *moto)
     if (moto->velocidad > 81 /* && !moto->acelerando */)
         moto->velocidad-=90/JUEGO_FPS;
 
-    if (moto->velocidad < 80)
+    if (moto->velocidad < 80 && moto->velocidad > 0)
         moto_acelerar(moto);
 
         
@@ -207,6 +215,13 @@ void moto_avanzar(moto_t *moto)
 bool moto_esta_frenando(moto_t * moto)
 {
     return moto->frenando;
+}
+
+void enderezar (moto_t *moto)
+{
+    moto->status.direccion = 0;
+    moto->status.intensidad = 0;
+    moto->posiciony = 0;
 }
 
 int moto_get_direccion_de_giro(moto_t *moto)

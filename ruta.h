@@ -24,8 +24,9 @@ extern const struct ruta ruta[4200 + 70];
 //(ej. ruta[512]), así como las imagenes y paletas de 16 colores usadas para representar las distintas figuras 
 //devuelve una imagen a ser pegada donde diga get posicion y de pegado
 imagen_t *dibujar_figura (const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta, imagen_t *dibujos_figuras[], const pixel_t paletas[][16]);
-
+int ruta_get_r (struct ruta ruta);
 int get_posiciony_de_pegado(const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta);
+int ruta_get_figura_actual (struct ruta ruta);
 
 
 #endif
