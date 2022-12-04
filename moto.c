@@ -13,6 +13,7 @@ struct moto
 {
     float velocidad;
     float posicionx;
+    float posicionxanterior;
     float posiciony;
     imagen_t *sprites[7];
     size_t current_sprite;
@@ -28,6 +29,7 @@ moto_t *moto_init(imagen_t * sprites[7])
         return NULL;
     output->velocidad = 0;
     output->posicionx = 0;
+    output->posicionxanterior=0;
     output->posiciony = 0;
     output->frenando = false;
     output->status.direccion = 0;
@@ -167,6 +169,7 @@ imagen_t *moto_dibujar(moto_t *moto, const pixel_t paleta[])
 }
 void moto_chocar(moto_t *moto)
 {
+    //por 5 segundos
     moto->velocidad = 0;
 }
 float moto_get_velocidad(moto_t *moto)
@@ -177,12 +180,16 @@ float moto_get_posicionx(moto_t *moto)
 {
     return moto->posicionx;
 }
+float moto_get_deltax(moto_t *moto){
+    return moto->posicionx-moto->posicionxanterior;
+}
 float moto_get_posiciony(moto_t *moto)
 {
     return moto->posiciony;
 }
 void moto_avanzar(moto_t *moto)
 {
+    moto->posicionxanterior=moto->posicionx;
     moto->posicionx+=(moto->velocidad/3.6)*(1.0/JUEGO_FPS);
 
     if (moto->velocidad > 81 /* && !moto->acelerando */)

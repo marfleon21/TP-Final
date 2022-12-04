@@ -5,6 +5,7 @@
 
 extern const pixel_t paleta_3[][8];
 extern const pixel_t paleta_4[][16];
-// extern const pixel_t colores_ruta[4][4];
+extern const pixel_t colores_ruta[4][16];
+
 
 #endif
