@@ -4,9 +4,9 @@ LFLAGS = -lm -lSDL2
 
 all:main
 
-main: main.o paleta.o pixel.o imagen.o fondo.o moto.o figruta.o
-	$(CC) main.o paleta.o pixel.o imagen.o fondo.o moto.o -o hangon $(LFLAGS)
-main.o: main.c imagen.h paleta.h fondo.h config.h
+main: main.o paleta.o pixel.o imagen.o fondo.o moto.o ruta.o
+	$(CC) main.o paleta.o pixel.o imagen.o fondo.o moto.o ruta.o -o hangon $(LFLAGS)
+main.o: main.c imagen.h paleta.h fondo.h config.h ruta.h
 	$(CC) $(CFLAGS) main.c $(LFLAGS)
 
 playground: playground.o paleta.o pixel.o imagen.o fondo.o moto.o
@@ -30,6 +30,9 @@ paleta.o: paleta.c paleta.h
 
 fondo.o: fondo.c fondo.h
 	$(CC) $(CFLAGS) fondo.c $(LFLAGS)
+
+ruta.o: ruta.c ruta.h
+	$(CC) $(CFLAGS) ruta.c $(LFLAGS)
 
 clean:
 	rm *o

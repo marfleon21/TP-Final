@@ -38,7 +38,7 @@ void moto_avanzar(moto_t *moto);
 //devuelve < 0 si gira a la izquierda, > 0 si gira a la derecha o 0 si va derecho
 int moto_get_direccion_de_giro(moto_t *moto);
 bool moto_esta_frenando(moto_t * moto);
-//libera la memoria que contiene a la moto
+//libera la memoria que contiene a la moto y de las imagenes que componen su representacion
 void moto_destruir(moto_t *moto);
 
 #endif

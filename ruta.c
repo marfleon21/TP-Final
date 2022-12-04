@@ -1,5 +1,33 @@
 #include "ruta.h"
 
+
+imagen_t *dibujar_figura (const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta, imagen_t *dibujos_figuras[], const pixel_t paletas[][16])
+{
+    if (ruta.indice_figura == 9999)
+    {
+        imagen_t *none_output = imagen_generar(1, 1, 0x0);
+        return none_output;
+    }
+    imagen_t *output = imagen_generar(imagen_get_ancho(dibujos_figuras[figuras_en_ruta[ruta.indice_figura].figura]), imagen_get_alto(dibujos_figuras[figuras_en_ruta[ruta.indice_figura].figura]), 0x0);
+    if (output == NULL)
+        return NULL;
+    imagen_pegar_con_paleta(output, dibujos_figuras[figuras_en_ruta[ruta.indice_figura].figura], 0, 0, paletas[figuras_en_ruta[ruta.indice_figura].paleta]);
+    if (figuras_en_ruta[ruta.indice_figura].reflejar)
+    {
+        imagen_t *output_espejada = imagen_espejar(output);
+        imagen_destruir(output);
+        return output_espejada;
+    }
+    return output;
+}
+
+int get_posiciony_de_pegado(const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta)
+{
+    return figuras_en_ruta[ruta.indice_figura].y;
+}
+
+enum figura {ARBOL, CARTEL, ROCA, BELL, FORUM, DELFIN};
+
 const struct figura_en_ruta figuras_en_ruta[] = {
     {ARBOL, 38, -300, 0},
     {ARBOL, 38, 300, 1},
