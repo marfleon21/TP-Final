@@ -286,8 +286,8 @@ int main() {
 
 
         float r=ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]);
-        xf1+=r;
-        xf2+=(0.75*r);
+        xf1-=r;
+        xf2-=(0.75*r);
 
 
         if (xf2 < -1216)
