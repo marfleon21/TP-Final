@@ -333,7 +333,7 @@ int main() {
         if(tiempo<=1){
             moto_set_velocidad(player, 0);
             imprimir_gameover(cuadro,teselas);
-            enderezar (player);
+            moto_enderezar (player);
             xf1 = 320;
             xf2 = 320;
         }else if(contador_partida <=0){
@@ -344,7 +344,7 @@ int main() {
             moto_set_velocidad(player, 0);
             imprimir_goal(cuadro, teselas);
             tiempo++;
-            enderezar (player);
+            moto_enderezar (player);
             xf1 = 320;
             xf2 = 320;
         }
@@ -355,7 +355,7 @@ int main() {
         if (cuentachoque > 1)
         {
                 puts ("entro al 2do if");
-                enderezar(player);
+                moto_enderezar(player);
                 moto_set_posiciony(player, 0);
                 xf1 =320;
                 xf2 =320;
