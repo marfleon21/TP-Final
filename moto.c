@@ -33,6 +33,7 @@ moto_t *moto_init(imagen_t * sprites[7])
     output->posiciony = 0;
     output->frenando = false;
     output->status.direccion = 0;
+    output->status.intensidad=0;
     output->current_sprite = 0;
     for(size_t i = 0; i < 7; i++)
     output->sprites[i] = sprites[i];
@@ -217,7 +218,7 @@ bool moto_esta_frenando(moto_t * moto)
     return moto->frenando;
 }
 
-void enderezar (moto_t *moto)
+void moto_enderezar (moto_t *moto)
 {
     moto->status.direccion = 0;
     moto->status.intensidad = 0;
