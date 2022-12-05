@@ -46,6 +46,8 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 
 void ymcurva(moto_t *moto, float r, float deltax);
 
+void dibujar_semaforo(imagen_t *cuadro, float v, float ur ,imagen_t *figuras_dibujos[13], const pixel_t *paleta_viga, const pixel_t *paleta_semaforo, const pixel_t *paleta_cartel);
+
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -305,16 +307,17 @@ int main() {
         if(contador_partida>=0){
             moto_set_velocidad(player,0);
             moto_enderezar(player);
-            /*while((contador_partida/JUEGO_FPS)>=2){
-                //paleta rojo;
+            if((contador_partida/JUEGO_FPS)>=2){
+                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[45]);
+                
             }
-            while((contador_partida/JUEGO_FPS)>=1&&(contador_partida/JUEGO_FPS<2)){
-                //paletaamarillo;
+            
+            if((contador_partida/JUEGO_FPS)>=0&&(contador_partida/JUEGO_FPS<2)){
+                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[43], paleta_4[45]);
+                    
             }
-            while((contador_partida/JUEGO_FPS)>=&&(contador_partida/JUEGO_FPS<2)){
-                //paletaamarillo;
-            }
-            paleta=5-*/
+
+            
 
             contador_partida--;
         }
@@ -349,13 +352,11 @@ int main() {
             xf1 = 320;
             xf2 = 320;
         }
-        printf ("%lu    ", (size_t)moto_get_posicionx(player));
     // printf("%d  %lu\n", ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)]), imagen_get_ancho(figuras_dibujos[4+ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])]));
         if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
             cuentachoque = 5*JUEGO_FPS;
         if (cuentachoque > 1)
         {
-                puts ("entro al 2do if");
                 moto_enderezar(player);
                 moto_set_posiciony(player, 0);
                 xf1 =320;
@@ -368,7 +369,6 @@ int main() {
             moto_set_velocidad(player, 1);
             cuentachoque--;
         }
-        printf ("post segundo if cuentachoque = %.2f\n", cuentachoque);
         moto_avanzar(player);
 
         ymcurva(player, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), moto_get_deltax(player));
@@ -528,6 +528,16 @@ int main() {
         
         
         imagen_destruir(motarda);
+        if((contador_partida/JUEGO_FPS)>=2)
+                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[45]);
+            
+        else if((contador_partida/JUEGO_FPS)>=0&&(contador_partida/JUEGO_FPS<2))
+                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[43], paleta_4[45]);
+                    
+        else if (moto_get_posicionx(player) < 10)
+                dibujar_semaforo(cuadro, posicion_v(10-moto_get_posicionx(player)), 0, figuras_dibujos, paleta_4[45], paleta_4[44], paleta_4[45]);
+
+        
 
         // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
@@ -990,16 +1000,36 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
         else
             figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(i)));
 
-        int posyfigura=get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]);
+        // int posyfigura=get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]);
         //int v=posicion_v (i);
-        imagen_pegar(cuadro, figura_escalada,  162-(posyfigura*((96-i)/96)+ posyfigura * ((i) / 5000))+ur, 224-posicion_v(i));
+        imagen_pegar(cuadro, figura_escalada, 162 +  posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)+i]), posicion_v(i), ur) - imagen_get_ancho(figura_escalada)/2, /* posicion_v(i) + imagen_get_alto(figura_escalada)/2 */ posicion_v(i) +imagen_get_alto(figura_escalada)+60-i/*   - i  - imagen_get_alto(figura_escalada) */) ;
+        
+        
+        // imagen_pegar(cuadro, figura_escalada,  162-(posyfigura*((96-i)/96)+ posyfigura * ((i) / 5000))+ur, 224-posicion_v(i));
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
     }   
         
 }
 
+void dibujar_semaforo(imagen_t *cuadro, float v, float ur ,imagen_t *figuras_dibujos[13], const pixel_t *paleta_viga, const pixel_t *paleta_semaforo, const pixel_t *paleta_cartel)
+{
+    imagen_t *semaforo_escalado = imagen_escalar(figuras_dibujos[10], altura_h(imagen_get_ancho(figuras_dibujos[10]), v), altura_h(imagen_get_alto(figuras_dibujos[10]), v));
+    imagen_t *cartel_escalado = imagen_escalar(figuras_dibujos[11], altura_h(imagen_get_ancho(figuras_dibujos[11]), v), altura_h(imagen_get_alto(figuras_dibujos[11]), v));
+    imagen_t *viga_escalada = imagen_escalar(figuras_dibujos[12], altura_h(imagen_get_ancho(figuras_dibujos[12]), v), altura_h(imagen_get_alto(figuras_dibujos[12]), v));
 
+    imagen_pegar_con_paleta(cuadro, semaforo_escalado, 110+posicion_u(-145 -(long)imagen_get_ancho(semaforo_escalado) , v, ur), v+imagen_get_alto(viga_escalada), paleta_semaforo);
+    imagen_pegar_con_paleta(cuadro, semaforo_escalado, 110+posicion_u(-145 -(long)imagen_get_ancho(semaforo_escalado) , v, ur)+ 2*imagen_get_ancho(viga_escalada)+imagen_get_ancho(cartel_escalado)-(long)imagen_get_ancho(semaforo_escalado)/* 160+imagen_get_ancho(semaforo_escalado)+posicion_u(-145-imagen_get_ancho(semaforo_escalado), v, ur) +imagen_get_ancho (cartel_escalado) + 2 * imagen_get_ancho(viga_escalada) */, v +imagen_get_alto(viga_escalada), paleta_semaforo);
+    imagen_pegar_con_paleta(cuadro, viga_escalada, 110+posicion_u(-145-(long)imagen_get_ancho(semaforo_escalado), v, ur), v, paleta_viga);
+    imagen_pegar_con_paleta(cuadro, viga_escalada, 110+posicion_u(-145-(long)imagen_get_ancho(semaforo_escalado), v, ur) +imagen_get_ancho (cartel_escalado) + imagen_get_ancho(viga_escalada), v, paleta_viga);
+    imagen_pegar_con_paleta(cuadro, cartel_escalado, 110+posicion_u(-145-(long)imagen_get_ancho(semaforo_escalado), v, ur)+imagen_get_ancho (viga_escalada), v, paleta_cartel);
+    
+
+    imagen_destruir(semaforo_escalado);
+    imagen_destruir(cartel_escalado);
+    imagen_destruir(viga_escalada);
+
+}
 
 float posicion_v (float d)
 {
