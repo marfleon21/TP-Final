@@ -37,6 +37,10 @@ int ruta_get_figura_actual (struct ruta ruta)
 {
     return ruta.indice_figura;
 }
+int figura_get_dibujo (struct figura_en_ruta figura)
+{
+    return figura.figura;
+}
 
 
 enum figura {ARBOL, CARTEL, ROCA, BELL, FORUM, DELFIN};

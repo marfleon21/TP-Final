@@ -27,6 +27,6 @@ imagen_t *dibujar_figura (const struct figura_en_ruta figuras_en_ruta[], const s
 float ruta_get_r (struct ruta ruta);
 int get_posiciony_de_pegado(const struct figura_en_ruta figuras_en_ruta[], const struct ruta ruta);
 int ruta_get_figura_actual (struct ruta ruta);
-
+int figura_get_dibujo (struct figura_en_ruta figura);
 
 #endif

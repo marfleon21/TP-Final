@@ -74,6 +74,7 @@ int main() {
     bool animacion = false;
     float contador_partida=5*JUEGO_FPS;
     float tiempo=75*JUEGO_FPS;
+    float cuentachoque = 0;
     size_t scr=0;
 
 
@@ -347,15 +348,28 @@ int main() {
             xf1 = 320;
             xf2 = 320;
         }
-
-        // if (get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) < 0 && (int)moto_get_posiciony(player) < 50 + get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]))
-        // {
-        //     moto_girar_derecha(player);
-        //         xf1 -= 5.0;
-        //         xf2 -= 5.0 * 0.75;
-        //         moto_set_velocidad(player, 0);
-        // }
+        printf ("%lu    ", (size_t)moto_get_posicionx(player));
+    // printf("%d  %lu\n", ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)]), imagen_get_ancho(figuras_dibujos[4+ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])]));
+        if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
+            cuentachoque = 5*JUEGO_FPS;
+        if (cuentachoque > 1)
+        {
+                puts ("entro al 2do if");
+                enderezar(player);
+                moto_set_posiciony(player, 0);
+                xf1 =320;
+                xf2 =320;
+                moto_set_velocidad(player, 0);
+                cuentachoque--;
+        }
+        else if (cuentachoque > 0)
+        {
+            moto_set_velocidad(player, 1);
+            cuentachoque--;
+        }
+        printf ("post segundo if cuentachoque = %.2f\n", cuentachoque);
         moto_avanzar(player);
+
         ymcurva(player, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), moto_get_deltax(player));
 
 
