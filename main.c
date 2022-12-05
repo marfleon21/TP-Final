@@ -22,7 +22,7 @@ bool figuras_generar_imagenes(imagen_t *output[13], uint16_t *input) ;
 
 imagen_t *generar_mosaico(imagen_t *teselas[], const pixel_t paleta[][8], size_t filas, size_t columnas, const uint16_t mosaico_teselas[filas][columnas], const uint8_t mosaico_paletas[filas][columnas]);
 
-void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[], moto_t *player, float tiempo);
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[], moto_t *player, float tiempo, size_t *scr);
 
 float posicion_v (float d);
 
@@ -46,7 +46,6 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 
 void ymcurva(moto_t *moto, float r, float deltax);
 
-size_t scr=0;
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -73,8 +72,10 @@ int main() {
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
     bool animacion = false;
+    float contador_partida=5*JUEGO_FPS;
     float tiempo=75*JUEGO_FPS;
-    float uc_anterior=0;
+    size_t scr=0;
+
 
     //----------genero-las-imágenes-por-fuera-del-while-para-leer-teselas-una-sola-vez-----------------------
     imagen_t *teselas[CANTIDAD_TESELAS];
@@ -299,6 +300,25 @@ int main() {
         }
         //logica de la moto
 
+        if(contador_partida>=0){
+            moto_set_velocidad(player,0);
+
+            /*while((contador_partida/JUEGO_FPS)>=2){
+                //paleta rojo;
+            }
+            while((contador_partida/JUEGO_FPS)>=1&&(contador_partida/JUEGO_FPS<2)){
+                //paletaamarillo;
+            }
+            while((contador_partida/JUEGO_FPS)>=&&(contador_partida/JUEGO_FPS<2)){
+                //paletaamarillo;
+            }
+            paleta=5-*/
+
+            contador_partida--;
+        }
+
+
+
         if(moto_get_posicionx(player)>=4200){
         imprimir_goal(cuadro,teselas);
         imagen_destruir (cuadro);
@@ -315,7 +335,7 @@ int main() {
             enderezar (player);
             xf1 = 320;
             xf2 = 320;
-        }else{
+        }else if(contador_partida <=0){
             tiempo--;
         }
         if (moto_get_posicionx(player)> 4150)
@@ -339,13 +359,7 @@ int main() {
         ymcurva(player, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), moto_get_deltax(player));
 
 
-        if(!(((size_t)moto_get_posicionx(player)/2)%4)){
-            if(animacion==true){
-                animacion=false;
-            }else{
-                animacion=true;
-            }
-        }
+        animacion=(((size_t)moto_get_posicionx(player)/4)%2);
 
         
         imagen_t *motarda = moto_dibujar(player, paleta_4[animacion + 2*moto_esta_frenando(player)]);
@@ -445,15 +459,23 @@ int main() {
 
 //pegar ruta por partes con movimiento
 
+        float uc_anterior=0;
+
         for(size_t f=0;f<96;f++){
             imagen_pegar(filaruta, ruta_imagen, 0 ,-f);
             imagen_pegar(filaruta, espejada, 512-8,-f);
 
-            float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), posicion_v (f));
-            float ur=uc*0+desplazamiento_ul(moto_get_posiciony(player),0);
+            int ul=-moto_get_posiciony(player)*(f)/96;
 
-            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur/*-moto_get_posiciony(player)*/,128+f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (f)))/4)%4]);
-            uc_anterior=uc;
+            //Uc no funciona, la que esta en la pagina del tp hace que se mueva para los costados en vez de curvarse
+            
+            float uc = uc_anterior + ruta_get_r(ruta[(size_t)moto_get_posicionx(player)+f]) * exp(0.105 * (96-f) - 8.6);
+            float ur = ul+uc;
+
+            uc_anterior = uc;
+
+            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,128+f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (f)))/4)%4]);
+
             }
 
 
@@ -467,9 +489,11 @@ int main() {
         // imagen_pegar(cuadro, figura_actual, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0) , 112/*escribir posicion en X de las rutas que va imprimiendo*/);
         // printf ("la figura con y = %d se va a pegar en %.2f\n", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0));
 
-        imprimir_textos(cuadro, teselas, player, tiempo);
+        imprimir_textos(cuadro, teselas, player, tiempo, &scr);
+
+            imagen_pegar(cuadro, motarda, 162-18, 140 );
         
-        imagen_pegar(cuadro, motarda, 162-18, 140 );
+        
         imagen_destruir(motarda);
 
         // Procedemos a dibujar a pantalla completa:
@@ -727,7 +751,7 @@ bool moto_leer_de_figuras(imagen_t *output[7], imagen_t *input[13])
     return true;
 }
 
-void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float tiempo)
+void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float tiempo, size_t *scr)
 {
 
     size_t letras[7] = {'S','P','E','E','D','K','M'};
@@ -749,13 +773,15 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     char score[15]={0};
     
     if (moto_get_velocidad(player) >=117){
-        scr+=(size_t)((3.13 * moto_get_velocidad(player) - 240)*moto_get_deltax(player));
+        (*scr)+=(size_t)((3.13 * moto_get_velocidad(player) - 240)*moto_get_deltax(player));
     } 
     else if(moto_get_posiciony(player) < 215 && moto_get_posiciony(player) > -215){
-        scr+=125 * moto_get_deltax(player);
+        (*scr)+=125 * moto_get_deltax(player);
     }
 
-    sprintf(score, "%zd", scr);
+
+    
+    sprintf(score, "%zd", (*scr));
 
     for(size_t s =0;s<7;s++){
         imagen_pegar_con_paleta(cuadro, teselas[(size_t)score[s]],variablesx[s+4],variablesy[s+4], paleta_3[6]);
@@ -825,8 +851,8 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     char top[15]={0};
     size_t topscore= 1000000;
 
-    if(scr>topscore){
-        topscore=scr;
+    if((*scr)>topscore){
+        topscore=(*scr);
     }
     sprintf(top, "%zd", topscore);
 
@@ -914,10 +940,10 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
     float uc_anterior = 0;
     for (size_t i = 0; i < 61; i++)
     {
-        size_t x_actual = (size_t)moto_get_posicionx(player)+i;
+        size_t x_actual = (size_t)moto_get_posicionx(player)+i; 
 
-        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), posicion_v(i));
-        float ur = uc -desplazamiento_ul(moto_get_posiciony(player), posicion_v(i));
+        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 96-i);
+        float ur = uc +(moto_get_posiciony(player)*(i)/96);;
         uc_anterior = uc;
         imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
         size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(i));
@@ -927,9 +953,9 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 
         else
             figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(i)));
-        printf ("%f\n", posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur));
+        //printf ("%f\n", posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur));
         // printf ("\n", posicion_v(i), uc, uc_anterior, desplazamiento_ul(moto_get_posiciony(player), posicion_v(i)), h);
-        imagen_pegar(cuadro, figura_escalada, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur), posicion_v(i));
+        imagen_pegar(cuadro, figura_escalada, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur), 30+posicion_v(i));
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
     }   
@@ -937,11 +963,12 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 }
 
 
+
 float posicion_v (float d)
 {
     const float e = 2.718281;
-    if (d >= 0)
-        return 96 - (96 * powf(e, -0.11 * d));
+    if (d > 0)
+        return  96-(96 * powf(e, -0.11 * d));
 
     else return -1;
 }
