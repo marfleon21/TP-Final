@@ -308,7 +308,6 @@ int main() {
         
 
         if(tiempo<=1){
-            puts("timeout");
             moto_set_velocidad(player, 0);
             imprimir_gameover(cuadro,teselas);
             enderezar (player);
@@ -319,7 +318,6 @@ int main() {
         }
         if (moto_get_posicionx(player)> 4150)
         {
-            puts("llegue");
             moto_set_velocidad(player, 0);
             imprimir_goal(cuadro, teselas);
             tiempo++;
@@ -750,10 +748,7 @@ void imprimir_textos(imagen_t* cuadro, imagen_t *teselas[],moto_t *player, float
     else if(moto_get_posiciony(player) < 215 && moto_get_posiciony(player) > -215){
         scr+=125 * moto_get_deltax(player);
     }
-    // printf ("%.2f\n", pow(2, 8 * sizeof (size_t)));
-    // if (scr > pow(2, (8 * sizeof (size_t))-1))
 
-        scr = 0;
     sprintf(score, "%zd", scr);
 
     for(size_t s =0;s<7;s++){
@@ -915,17 +910,20 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
     {
         size_t x_actual = (size_t)moto_get_posicionx(player)+60-i;
 
-        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 60-i);
-        float ur = uc + desplazamiento_ul(moto_get_posiciony(player), 60-i);
-
+        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), posicion_v(60-i));
+        float ur = uc + desplazamiento_ul(moto_get_posiciony(player), posicion_v(60-i));
+        uc_anterior = uc;
         imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
-        size_t h = (size_t)altura_h(imagen_get_ancho(figura), 60-i);
+        size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(60-i));
         imagen_t *figura_escalada;
-        if (h > 3)
-            figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), 60-i));
+        if (h < 3)
+            figura_escalada = imagen_escalar(figura, 3, altura_h(imagen_get_alto(figura), posicion_v(60-i)));
+
         else
-            figura_escalada = imagen_escalar(figura, 3, altura_h(imagen_get_alto(figura), 60-i));
-        imagen_pegar(cuadro, figura_escalada, 60-i, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), 60-i, ur));
+            figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(60-i)));
+
+        printf ("v = %.2f uc = %.2f y era %.2f ul = %.2f h = %lu\n", posicion_v(60-i), uc, uc_anterior, desplazamiento_ul(moto_get_posiciony(player), posicion_v(60-i)), h);
+        imagen_pegar(cuadro, figura_escalada, posicion_v(60-i), (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), 60-i, ur));
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
     }   
@@ -936,7 +934,7 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 float posicion_v (float d)
 {
     const float e = 2.718281;
-    if (d > 0)
+    if (d >= 0)
         return 96 - (96 * powf(e, -0.11 * d));
 
     else return -1;
