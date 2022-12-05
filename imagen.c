@@ -241,12 +241,21 @@ void imagen_a_textura(imagen_t * im, uint16_t *tx)
     }
 }
 
-    imagen_t *imagen_espejar(imagen_t *im){
-        imagen_t *espejada = imagen_generar(im->ancho,im->alto,0);
-        for(size_t fil = 0;fil<espejada->alto;fil++){
-            for(size_t col=0;col<espejada->ancho;col++){
-                espejada->pixeles[fil][col]=im->pixeles[fil][im->ancho-col-1];
-            }
+imagen_t *imagen_espejar(imagen_t *im){
+    imagen_t *espejada = imagen_generar(im->ancho,im->alto,0);
+    for(size_t fil = 0;fil<espejada->alto;fil++){
+        for(size_t col=0;col<espejada->ancho;col++){
+            espejada->pixeles[fil][col]=im->pixeles[fil][im->ancho-col-1];
         }
-        return espejada;
     }
+    return espejada; 
+}
+
+void imagen_get_fila(imagen_t *im,imagen_t *imfila ,size_t fila){
+    
+        for(size_t i=0;i<im->ancho;i++){
+            imfila->pixeles[0][i]=im->pixeles[fila][i];
+        }
+    
+
+}

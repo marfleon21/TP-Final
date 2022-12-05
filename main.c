@@ -470,34 +470,52 @@ int main() {
                 return 1;
                 
             }
-
+                    imagen_t *rutaentera=imagen_generar(1024,128,0);
+        if (filaruta== NULL){
+                imagen_destruir(fondo1);
+                imagen_destruir(fondo2);
+                free(rom);
+                moto_destruir(player);
+                for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+                    imagen_destruir(teselas[i]);
+                for(size_t i = 4; i < 13; i++)
+                    imagen_destruir(figuras_dibujos[i]);
+                imagen_destruir (motarda);
+                imagen_destruir(ruta_imagen);
+                imagen_destruir(espejada);
+                imagen_destruir(cuadro);
+                return 1;
+                
+            }
+            imagen_pegar(rutaentera, ruta_imagen, 0 ,0);
+            imagen_pegar(rutaentera, espejada, 512-8,0);
+            //imagen_t *rutaentera=imagen_espejar(rutaentera);
 //pegar ruta por partes con movimiento
 
         float uc_anterior=0;
+        //float posicionesur[96]={0};
 
         for(size_t f=0;f<96;f++){
-            imagen_pegar(filaruta, ruta_imagen, 0 ,-f);
-            imagen_pegar(filaruta, espejada, 512-8,-f);
+            imagen_get_fila(rutaentera,filaruta,95-f);
 
-            int ul=-moto_get_posiciony(player)*(f)/96;
+            int ul=-moto_get_posiciony(player)*(96-f)/96;
+            float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+f)]) * exp(0.105 * (f) - 8.6);
+            float ur = ul-uc;
 
-            //Uc no funciona, la que esta en la pagina del tp hace que se mueva para los costados en vez de curvarse
-            
-            float uc = uc_anterior + ruta_get_r(ruta[(size_t)moto_get_posicionx(player)+f]) * exp(0.105 * (96-f) - 8.6);
-            float ur = ul+uc;
-
+            //posicionesur[f]=ur;
             uc_anterior = uc;
 
-            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,128+f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (f)))/4)%4]);
+            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,223-f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (95-f)))/4)%4]);
 
             }
 
 
 
-
+        imagen_destruir(rutaentera);
         imagen_destruir(ruta_imagen);
         imagen_destruir(espejada);
         imagen_destruir(filaruta);
+
 
         iterar_figuras(cuadro, player, figuras_dibujos+4);
         // imagen_pegar(cuadro, figura_actual, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0) , 112/*escribir posicion en X de las rutas que va imprimiendo*/);
