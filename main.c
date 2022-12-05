@@ -914,22 +914,22 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
     float uc_anterior = 0;
     for (size_t i = 0; i < 61; i++)
     {
-        size_t x_actual = (size_t)moto_get_posicionx(player)+60-i;
+        size_t x_actual = (size_t)moto_get_posicionx(player)+i;
 
-        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), posicion_v(60-i));
-        float ur = uc + desplazamiento_ul(moto_get_posiciony(player), posicion_v(60-i));
+        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), posicion_v(i));
+        float ur = uc -desplazamiento_ul(moto_get_posiciony(player), posicion_v(i));
         uc_anterior = uc;
         imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
-        size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(60-i));
+        size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(i));
         imagen_t *figura_escalada;
         if (h < 3)
-            figura_escalada = imagen_escalar(figura, 3, altura_h(imagen_get_alto(figura), posicion_v(60-i)));
+            figura_escalada = imagen_escalar(figura, 3, altura_h(imagen_get_alto(figura), posicion_v(i)));
 
         else
-            figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(60-i)));
-
-        printf ("v = %.2f uc = %.2f y era %.2f ul = %.2f h = %lu\n", posicion_v(60-i), uc, uc_anterior, desplazamiento_ul(moto_get_posiciony(player), posicion_v(60-i)), h);
-        imagen_pegar(cuadro, figura_escalada, posicion_v(60-i), (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), 60-i, ur));
+            figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(i)));
+        printf ("%f\n", posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur));
+        // printf ("\n", posicion_v(i), uc, uc_anterior, desplazamiento_ul(moto_get_posiciony(player), posicion_v(i)), h);
+        imagen_pegar(cuadro, figura_escalada, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur), posicion_v(i));
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
     }   
