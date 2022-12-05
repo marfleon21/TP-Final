@@ -44,6 +44,8 @@ void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]);
 
 void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras);
 
+void ymcurva(moto_t *moto, float r, float deltax);
+
 size_t scr=0;
 
 int main() {
@@ -334,6 +336,7 @@ int main() {
         //         moto_set_velocidad(player, 0);
         // }
         moto_avanzar(player);
+        ymcurva(player, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), moto_get_deltax(player));
 
 
         if(!(((size_t)moto_get_posicionx(player)/2)%4)){
@@ -443,14 +446,17 @@ int main() {
 //pegar ruta por partes con movimiento
 
         for(size_t f=0;f<96;f++){
-            imagen_pegar(filaruta, ruta_imagen, 2 ,-f);
+            imagen_pegar(filaruta, ruta_imagen, 0 ,-f);
             imagen_pegar(filaruta, espejada, 512-8,-f);
 
-            float uc = desplazamiento_uc(uc_anterior, 0, posicion_v (f));
-            float ur=uc+desplazamiento_ul(moto_get_posiciony(player),posicion_v (f));
-            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,128+f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (f)))/4)%4]);
+            float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), posicion_v (f));
+            float ur=uc*0+desplazamiento_ul(moto_get_posiciony(player),0);
+
+            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur/*-moto_get_posiciony(player)*/,128+f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (f)))/4)%4]);
             uc_anterior=uc;
             }
+
+
 
 
         imagen_destruir(ruta_imagen);
@@ -969,6 +975,11 @@ float distancia_de_moto (float v)
     
     else return -1;
 }
+
+void ymcurva(moto_t *moto, float r, float deltax){
+    moto_mover_posiciony(moto,2.5*deltax*r);
+}
+
 
 
 

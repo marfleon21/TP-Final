@@ -45,5 +45,7 @@ void moto_destruir(moto_t *moto);
 void moto_set_velocidad(moto_t *moto, float vel);
 //setea la posicion e intensidad de giro a su posicion neutral
 void enderezar (moto_t *moto);
+void moto_set_posiciony(moto_t *moto, float valor);
+void moto_mover_posiciony(moto_t *moto, float valor);
 
 #endif

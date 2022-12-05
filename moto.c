@@ -224,6 +224,15 @@ void enderezar (moto_t *moto)
     moto->posiciony = 0;
 }
 
+void moto_set_posiciony(moto_t *moto, float valor){
+    moto->posiciony=valor;
+}
+
+void moto_mover_posiciony(moto_t *moto, float valor){
+    moto->posiciony+=valor;
+}
+
+
 int moto_get_direccion_de_giro(moto_t *moto)
 {
     return moto->status.direccion;
