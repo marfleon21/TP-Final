@@ -274,19 +274,20 @@ int main() {
         if(doblar_derecha)
         {
             moto_girar_derecha(player);
-            xf1 -= 5.0;
-            xf2 -= 5.0 * 0.75;
+
         }
         if(doblar_izquierda)
         {
             moto_girar_izquierda(player);
-            xf1 += 5.0;
-            xf2 += 5.0 * 0.75;
+
         }
         if(acelerar)
             moto_acelerar(player);
 
 
+        float r=ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]);
+        xf1+=r;
+        xf2+=(0.75*r);
 
 
         if (xf2 < -1216)
@@ -303,7 +304,7 @@ int main() {
 
         if(contador_partida>=0){
             moto_set_velocidad(player,0);
-
+            moto_enderezar(player);
             /*while((contador_partida/JUEGO_FPS)>=2){
                 //paleta rojo;
             }
@@ -500,7 +501,7 @@ int main() {
 
             int ul=-moto_get_posiciony(player)*(96-f)/96;
             float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+f)]) * exp(0.105 * (f) - 8.6);
-            float ur = ul-uc;
+            float ur = ul+uc;
 
             //posicionesur[f]=ur;
             uc_anterior = uc;
@@ -570,8 +571,8 @@ int main() {
     }
 
     // BEGIN código del alumno
-    imagen_destruir(fondo1);
-    imagen_destruir(fondo2);
+    //imagen_destruir(fondo1);
+    //imagen_destruir(fondo2);
     free(rom);
     moto_destruir(player);
     for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
@@ -974,8 +975,11 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
     {
         size_t x_actual = (size_t)moto_get_posicionx(player)+i; 
 
-        float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 96-i);
-        float ur = uc +(moto_get_posiciony(player)*(i)/96);;
+
+        float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+i)]) * exp(0.105 * (i) - 8.6);
+        float ur= uc-moto_get_posiciony(player)*(96-i)/96;
+        //float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 96-i);
+        //float ur = uc +(moto_get_posiciony(player)*(i)/96);;
         uc_anterior = uc;
         imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
         size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(i));
@@ -985,9 +989,10 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 
         else
             figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(i)));
-        //printf ("%f\n", posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur));
-        // printf ("\n", posicion_v(i), uc, uc_anterior, desplazamiento_ul(moto_get_posiciony(player), posicion_v(i)), h);
-        imagen_pegar(cuadro, figura_escalada, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]), i, ur), 30+posicion_v(i));
+
+        int posyfigura=get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]);
+        //int v=posicion_v (i);
+        imagen_pegar(cuadro, figura_escalada,  162-(posyfigura*((96-i)/96)+ posyfigura * ((i) / 5000))+ur, 224-posicion_v(i));
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
     }   
@@ -1036,7 +1041,7 @@ float distancia_de_moto (float v)
 }
 
 void ymcurva(moto_t *moto, float r, float deltax){
-    moto_mover_posiciony(moto,2.5*deltax*r);
+    moto_mover_posiciony(moto,-2.5*deltax*r);
 }
 
 
