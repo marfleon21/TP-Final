@@ -307,18 +307,6 @@ int main() {
         if(contador_partida>=0){
             moto_set_velocidad(player,0);
             moto_enderezar(player);
-            if((contador_partida/JUEGO_FPS)>=2){
-                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[45]);
-                
-            }
-            
-            if((contador_partida/JUEGO_FPS)>=0&&(contador_partida/JUEGO_FPS<2)){
-                dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[43], paleta_4[45]);
-                    
-            }
-
-            
-
             contador_partida--;
         }
 
@@ -352,11 +340,11 @@ int main() {
             xf1 = 320;
             xf2 = 320;
         }
-    // printf("%d  %lu\n", ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)]), imagen_get_ancho(figuras_dibujos[4+ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])]));
+
         if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
             cuentachoque = 5*JUEGO_FPS;
         if (cuentachoque > 1)
-        {
+        {imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])])/2
                 moto_enderezar(player);
                 moto_set_posiciony(player, 0);
                 xf1 =320;
@@ -536,7 +524,7 @@ int main() {
                     
         else if (moto_get_posicionx(player) < 10)
                 dibujar_semaforo(cuadro, posicion_v(10-moto_get_posicionx(player)), 0, figuras_dibujos, paleta_4[45], paleta_4[44], paleta_4[45]);
-
+        
         
 
         // Procedemos a dibujar a pantalla completa:
