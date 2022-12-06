@@ -48,6 +48,7 @@ void ymcurva(moto_t *moto, float r, float deltax);
 
 void dibujar_semaforo(imagen_t *cuadro, float v, float ur ,imagen_t *figuras_dibujos[13], const pixel_t *paleta_viga, const pixel_t *paleta_semaforo, const pixel_t *paleta_cartel);
 
+void imprimir_choque(imagen_t* cuadro, imagen_t *teselas[]);
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -74,7 +75,7 @@ int main() {
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
     bool animacion = false;
-    float contador_partida=5*JUEGO_FPS;
+    float contador_partida=3*JUEGO_FPS;
     float tiempo=75*JUEGO_FPS;
     float cuentachoque = 0;
     size_t scr=0;
@@ -287,7 +288,7 @@ int main() {
             moto_acelerar(player);
 
 
-        float r=ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]);
+        double r=ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]);
         xf1-=r;
         xf2-=(0.75*r);
 
@@ -302,6 +303,10 @@ int main() {
             xf2 = -1216;
             xf1 = -1728;
         }
+
+        imagen_pegar(cuadro, fondo2, xf2, 64);
+        imagen_pegar (cuadro, fondo1, xf1, 112);
+
         //logica de la moto
 
         if(contador_partida>=0){
@@ -319,6 +324,10 @@ int main() {
 
             
 
+            contador_partida--;
+
+        }else if(contador_partida==-1){
+            moto_set_velocidad(player,1);
             contador_partida--;
         }
 
@@ -338,8 +347,8 @@ int main() {
             moto_set_velocidad(player, 0);
             imprimir_gameover(cuadro,teselas);
             moto_enderezar (player);
-            xf1 = 320;
-            xf2 = 320;
+            xf1 += r;
+            xf2 += 0.75*r;
         }else if(contador_partida <=0){
             tiempo--;
         }
@@ -349,20 +358,23 @@ int main() {
             imprimir_goal(cuadro, teselas);
             tiempo++;
             moto_enderezar (player);
-            xf1 = 320;
-            xf2 = 320;
+            xf1 += r;
+            xf2 += 0.75*r;
         }
-    // printf("%d  %lu\n", ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)]), imagen_get_ancho(figuras_dibujos[4+ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])]));
+    // 
+
+
         if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
             cuentachoque = 5*JUEGO_FPS;
         if (cuentachoque > 1)
         {
                 moto_enderezar(player);
                 moto_set_posiciony(player, 0);
-                xf1 =320;
-                xf2 =320;
+                xf1 +=r;
+                xf2 +=0.75*r;
                 moto_set_velocidad(player, 0);
                 cuentachoque--;
+                imprimir_choque(cuadro, teselas);
         }
         else if (cuentachoque > 0)
         {
@@ -397,8 +409,7 @@ int main() {
             
 
         imagen_pegar(cuadro, pasto_estirado, 0, 128);
-        imagen_pegar(cuadro, fondo2, xf2, 64);
-        imagen_pegar (cuadro, fondo1, xf1, 112);
+
 
         imagen_destruir(pasto_estirado);
 
@@ -506,7 +517,7 @@ int main() {
             //posicionesur[f]=ur;
             uc_anterior = uc;
 
-            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,223-f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (95-f)))/4)%4]);
+            imagen_pegar_con_paleta(cuadro,filaruta,-346+ur,223-f,colores_ruta[(((size_t)(moto_get_posicionx(player))-(size_t)(posicion_v (95-f)))/2)%4]);
 
             }
 
@@ -976,6 +987,19 @@ void imprimir_goal(imagen_t* cuadro, imagen_t *teselas[]){
     imagen_destruir(goal);
     imagen_destruir(goalesc);
 }
+
+void imprimir_choque(imagen_t* cuadro, imagen_t *teselas[]){
+
+    char choque[]="CRASHED!";
+
+    for(size_t c=0;c<8;c++){
+        imagen_pegar_con_paleta(cuadro, teselas[(size_t)(choque[c])],132+c*8,80, paleta_3[8]);
+
+    }
+
+}
+
+
 
 void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras)
 {
