@@ -507,9 +507,8 @@ int main() {
 
 
         iterar_figuras(cuadro, player, figuras_dibujos+4);
-        // imagen_pegar(cuadro, figura_actual, (int)posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0) , 112/*escribir posicion en X de las rutas que va imprimiendo*/);
-        // printf ("la figura con y = %d se va a pegar en %.2f\n", 160+get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]), 0, 0));
-
+        
+    
         imprimir_textos(cuadro, teselas, player, tiempo, &scr);
 
             imagen_pegar(cuadro, motarda, 162-18, 140 );
@@ -972,12 +971,11 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
     for (size_t i = 0; i < 61; i++)
     {
         size_t x_actual = (size_t)moto_get_posicionx(player)+i; 
+        int v=posicion_v (i);
 
+        float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+v)]) * exp(0.105 * (v) - 8.6);
+        float ur= uc-moto_get_posiciony(player)*(96-v)/96;
 
-        float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+i)]) * exp(0.105 * (i) - 8.6);
-        float ur= uc-moto_get_posiciony(player)*(96-i)/96;
-        //float uc = desplazamiento_uc(uc_anterior, ruta_get_r(ruta[x_actual]), 96-i);
-        //float ur = uc +(moto_get_posiciony(player)*(i)/96);;
         uc_anterior = uc;
         imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
         size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(i));
@@ -990,7 +988,9 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
 
         // int posyfigura=get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]);
         //int v=posicion_v (i);
-        imagen_pegar(cuadro, figura_escalada, 162 +  posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)+i]), posicion_v(i), ur) - imagen_get_ancho(figura_escalada)/2, /* posicion_v(i) + imagen_get_alto(figura_escalada)/2 */ posicion_v(i) +imagen_get_alto(figura_escalada)+60-i/*   - i  - imagen_get_alto(figura_escalada) */) ;
+        imagen_pegar(cuadro, figura_escalada, 
+        162 + posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]),v, ur) - imagen_get_ancho(figura_escalada)/2,
+         /*posicion_v(i) */224-v-imagen_get_alto(figura_escalada)) ;
         
         
         // imagen_pegar(cuadro, figura_escalada,  162-(posyfigura*((96-i)/96)+ posyfigura * ((i) / 5000))+ur, 224-posicion_v(i));
