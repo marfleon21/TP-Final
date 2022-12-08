@@ -171,7 +171,13 @@ int main() {
         fprintf(stderr, "no se leyó la figura de la moto");
         return 1;
     }
+    imagen_guardar_ppm(figuras_dibujos[9], "delfincito.ppm", pixel12_a_rgb);
+    imagen_t *delfinsote = imagen_generar (imagen_get_ancho((figuras_dibujos[9])), imagen_get_alto((figuras_dibujos[9])), 0);
+    imagen_pegar_con_paleta(delfinsote, (figuras_dibujos[9]), 0, 0, paleta_4[35]);
     moto_t *player = moto_init(moto_figuras);
+        imagen_guardar_ppm(delfinsote, "delfinsote.ppm", pixel12_a_rgb);
+        imagen_destruir(delfinsote);
+
         if (player == NULL)
     {
         for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
@@ -539,12 +545,14 @@ int main() {
                 dibujar_semaforo_inicio(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[43], paleta_4[45]);
                     
         else if (moto_get_posicionx(player) < 10)
-                dibujar_semaforo_inicio(cuadro, posicion_v(10-moto_get_posicionx(player)), 0, figuras_dibujos, paleta_4[45], paleta_4[44], paleta_4[47]);
+                dibujar_semaforo_inicio(cuadro, posicion_v(10-moto_get_posicionx(player)), 0, figuras_dibujos, paleta_4[45], paleta_4[44], paleta_4[45]);
                 
         if (moto_get_posicionx(player) > 4200-60 && moto_get_posicionx(player) < 4200)
-            dibujar_semaforo_final(cuadro, posicion_v(4200 - moto_get_posicionx(player)),desplazamiento_ul(moto_get_posiciony(player), posicion_v(4200-moto_get_posicionx(player)))+desplazamiento_uc(uc_anterior, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), posicion_v(4200-moto_get_posicionx(player))), figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[46]);
+        {
+            float ul = desplazamiento_ul(moto_get_posiciony(player), posicion_v(4200 - moto_get_posicionx(player)));
+            dibujar_semaforo_final(cuadro, posicion_v(4200 - moto_get_posicionx(player)),ul, figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[46]);
+        }
 
-        // Procedemos a dibujar a pantalla completa:
         imagen_t *cuadro_escalado = imagen_escalar(cuadro, VENTANA_ANCHO, VENTANA_ALTO);
         if (cuadro_escalado == NULL)
             {
@@ -586,8 +594,6 @@ int main() {
     }
 
     // BEGIN código del alumno
-    //imagen_destruir(fondo1);
-    //imagen_destruir(fondo2);
     free(rom);
     moto_destruir(player);
     for(size_t i = 0; i < CANTIDAD_TESELAS; i++){
@@ -754,10 +760,12 @@ bool figuras_generar_imagenes (imagen_t *output[13], uint16_t *input)
 
                     if ((input[actual] & (0xf000 >> (p * 4))) != (0xf000 >> (p * 4) ))
                         imagen_set_pixel(output[n], c, f, (input[actual] & (0xf000 >> (p * 4)))>>(12 - 4 * p));
-                    // printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
+                    if (n == 9)
+                     printf ("seteo pixel (%lu, %lu, %lu) como %x con input = %x y actual %lu    ", f, c, p, imagen_get_pixel(output[n], c, f), input[actual], actual);
                     c++;
                 }
-                // puts(" ");
+                if (n == 9)
+                     puts(" ");
             }
 
             for(size_t p = 0; p < 2; p++)
@@ -940,7 +948,7 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
         float ur= uc-moto_get_posiciony(player)*(96-v)/96;
 
         uc_anterior = uc;
-        imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras, paleta_4);
+        imagen_t *figura = dibujar_figura(figuras_en_ruta, ruta[x_actual], dibujos_figuras/* , paleta_4 */);
         size_t h = (size_t)altura_h(imagen_get_ancho(figura), posicion_v(i));
         imagen_t *figura_escalada;
         if (h < 3)
@@ -950,9 +958,9 @@ void iterar_figuras(imagen_t *cuadro, moto_t *player, imagen_t **dibujos_figuras
             figura_escalada = imagen_escalar(figura, h, altura_h(imagen_get_alto(figura), posicion_v(i)));
 
         
-        imagen_pegar(cuadro, figura_escalada, 
+        imagen_pegar_con_paleta(cuadro, figura_escalada, 
         162 + posicion_u(get_posiciony_de_pegado(figuras_en_ruta, ruta[x_actual]),v, ur) - imagen_get_ancho(figura_escalada)/2, 
-        224-v-imagen_get_alto(figura_escalada));
+        224-v-imagen_get_alto(figura_escalada), paleta_4[ruta_get_paleta(ruta[x_actual])]);
                 
         imagen_destruir(figura);
         imagen_destruir(figura_escalada);
@@ -984,12 +992,14 @@ void dibujar_semaforo_final(imagen_t *cuadro, float v, float ur ,imagen_t *figur
     imagen_t *semaforo_escalado = imagen_escalar(figuras_dibujos[10], altura_h(imagen_get_ancho(figuras_dibujos[10]), v), altura_h(imagen_get_alto(figuras_dibujos[10]), v));
     imagen_t *cartel_escalado = imagen_escalar(figuras_dibujos[11], altura_h(imagen_get_ancho(figuras_dibujos[11]), v), altura_h(imagen_get_alto(figuras_dibujos[11]), v));
     imagen_t *viga_escalada = imagen_escalar(figuras_dibujos[12], altura_h(imagen_get_ancho(figuras_dibujos[12]), v), altura_h(imagen_get_alto(figuras_dibujos[12]), v));
-    printf("%lu,    %.2f\n", (size_t)30+(size_t)posicion_u(250-(long)imagen_get_ancho(semaforo_escalado) , v, 0), 30+posicion_u(250-(long)imagen_get_ancho(semaforo_escalado) , v, 0));
-    imagen_pegar_con_paleta(cuadro, semaforo_escalado, 30+posicion_u(250-(long)imagen_get_ancho(semaforo_escalado) , v, 0), 20 + v+imagen_get_alto(viga_escalada), paleta_semaforo);
-    imagen_pegar_con_paleta(cuadro, semaforo_escalado, 30+posicion_u(250 -(long)imagen_get_ancho(semaforo_escalado) , v, 0)+ 2*imagen_get_ancho(viga_escalada)+imagen_get_ancho(cartel_escalado)-(long)imagen_get_ancho(semaforo_escalado), 20 + v +imagen_get_alto(viga_escalada), paleta_semaforo);
-    imagen_pegar_con_paleta(cuadro, viga_escalada, 30+posicion_u(250-(long)imagen_get_ancho(semaforo_escalado), v, 0), v + 20, paleta_viga);
-    imagen_pegar_con_paleta(cuadro, viga_escalada, 30+posicion_u(250-(long)imagen_get_ancho(semaforo_escalado), v, 0) +imagen_get_ancho (cartel_escalado) + imagen_get_ancho(viga_escalada), 20 + v, paleta_viga);
-    imagen_pegar_con_paleta(cuadro, cartel_escalado, 30+posicion_u(250-(long)imagen_get_ancho(semaforo_escalado), v, 0)+imagen_get_ancho (viga_escalada), 20 + v, paleta_cartel);
+    
+    printf("%lu,    %.ld,   %.2f,   %.2f\n", (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur)),(long)imagen_get_ancho(semaforo_escalado), v, ur );
+    //ya que el final de la pista es recto puedo tomar UR = UL
+    imagen_pegar_con_paleta(cuadro, semaforo_escalado, (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur)), 20 + v+imagen_get_alto(viga_escalada), paleta_semaforo);
+    imagen_pegar_con_paleta(cuadro, semaforo_escalado, (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur))+ 2*imagen_get_ancho(viga_escalada)+imagen_get_ancho(cartel_escalado)-(long)imagen_get_ancho(semaforo_escalado), 20 + v +imagen_get_alto(viga_escalada), paleta_semaforo);
+    imagen_pegar_con_paleta(cuadro, viga_escalada, (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur)), v + 20, paleta_viga);
+    imagen_pegar_con_paleta(cuadro, viga_escalada, (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur)) + imagen_get_ancho (cartel_escalado) + imagen_get_ancho(viga_escalada), 20 + v, paleta_viga);
+    imagen_pegar_con_paleta(cuadro, cartel_escalado, (size_t)(160-imagen_get_ancho(semaforo_escalado)+posicion_u(-145-(long)imagen_get_ancho(figuras_dibujos[10]) , v, ur)) + imagen_get_ancho (viga_escalada), 20 + v, paleta_cartel);
     
 
     imagen_destruir(semaforo_escalado);
