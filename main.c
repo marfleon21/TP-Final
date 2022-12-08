@@ -344,7 +344,8 @@ int main() {
         if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
             cuentachoque = 5*JUEGO_FPS;
         if (cuentachoque > 1)
-        {imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])])/2
+        {
+            // imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])])/2;
                 moto_enderezar(player);
                 moto_set_posiciony(player, 0);
                 xf1 =320;
