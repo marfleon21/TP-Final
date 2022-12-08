@@ -201,7 +201,7 @@ void moto_avanzar(moto_t *moto)
     moto->posicionxanterior=moto->posicionx;
     moto->posicionx+=(moto->velocidad/3.6)*(1.0/JUEGO_FPS);
 
-    if (moto->velocidad > 81 /* && !moto->acelerando */)
+    if (moto->velocidad > 81)
         moto->velocidad-=90/JUEGO_FPS;
 
     if (moto->velocidad < 80 && moto->velocidad > 0)
