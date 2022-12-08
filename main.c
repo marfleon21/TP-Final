@@ -77,10 +77,11 @@ int main() {
     bool doblar_derecha =false;
     bool doblar_izquierda = false;
     bool animacion = false;
-    float contador_partida=3*JUEGO_FPS;
+    float contador_partida=4*JUEGO_FPS;
     float tiempo=75*JUEGO_FPS;
     float cuentachoque = 0;
     size_t scr=0;
+    size_t posxrutaanterior=0;
 
 
     //----------genero-las-imágenes-por-fuera-del-while-para-leer-teselas-una-sola-vez-----------------------
@@ -286,13 +287,20 @@ int main() {
             moto_girar_izquierda(player);
 
         }
-        if(acelerar)
+        if(acelerar){
             moto_acelerar(player);
+        }
+        
+        //impresion de fondos
+        size_t posxruta=(size_t)moto_get_posicionx(player);
+        double r=ruta_get_r(ruta[posxruta]);
 
-
-        double r=ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]);
+        if(posxruta!=posxrutaanterior){
         xf1-=r;
         xf2-=(0.75*r);
+        }
+
+        posxrutaanterior=posxruta;
 
 
         if (xf2 < -1216)
@@ -316,10 +324,8 @@ int main() {
             moto_enderezar(player);
             if((contador_partida/JUEGO_FPS)>=1){
                 dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[42], paleta_4[45]);
-                
             }
-            
-            if((contador_partida/JUEGO_FPS)>=0&&(contador_partida/JUEGO_FPS<2)){
+            if((contador_partida/JUEGO_FPS)>0&&(contador_partida/JUEGO_FPS<1)){
                 dibujar_semaforo(cuadro, posicion_v(10), 0, figuras_dibujos, paleta_4[45], paleta_4[43], paleta_4[45]);
                     
             }
@@ -328,52 +334,25 @@ int main() {
 
             contador_partida--;
 
-        }else if(contador_partida==-1){
+        }else if(contador_partida<=0 && contador_partida>=-1){
             moto_set_velocidad(player,1);
             contador_partida--;
         }
 
-
-
-        if(moto_get_posicionx(player)>=4200){
-        imprimir_goal(cuadro,teselas);
-        imagen_destruir (cuadro);
-        imagen_destruir(pasto);
-        imagen_destruir(pasto_estirado);
-        break;
-        }
-        //Hay que cortar la logica del juego(En una funcion?)
+        //logica de choques
+        size_t xfigura=(size_t)moto_get_posicionx(player)+(77.5*(1/JUEGO_FPS)+1);
+        long posy=(long)moto_get_posiciony(player);
+        int yfigura=get_posiciony_de_pegado(figuras_en_ruta, ruta[xfigura]);
         
+        if (ruta_get_figura_actual(ruta[xfigura])!=9999 && 
+        ((posy > yfigura - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[xfigura])])])/2 && posy < yfigura + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[xfigura])])])/2)))
 
-        if(tiempo<=1){
-            moto_set_velocidad(player, 0);
-            imprimir_gameover(cuadro,teselas);
-            moto_enderezar (player);
-            xf1 += r;
-            xf2 += 0.75*r;
-        }else if(contador_partida <=0){
-            tiempo--;
-        }
-        if (moto_get_posicionx(player)> 4150)
-        {
-            moto_set_velocidad(player, 0);
-            imprimir_goal(cuadro, teselas);
-            tiempo++;
-            moto_enderezar (player);
-            xf1 += r;
-            xf2 += 0.75*r;
-        }
-    // 
-
-
-        if (ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])!=9999 && (((long)moto_get_posiciony(player) > get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) - imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) > 0) || ((long)moto_get_posiciony(player) < get_posiciony_de_pegado(figuras_en_ruta, ruta[(size_t)moto_get_posicionx(player)]) + imagen_get_ancho(figuras_dibujos[4+figura_get_dibujo(figuras_en_ruta[ruta_get_figura_actual(ruta[(size_t)moto_get_posicionx(player)])])]) && moto_get_posiciony(player) < 0)))
+         
             cuentachoque = 5*JUEGO_FPS;
         if (cuentachoque > 1)
         {
                 moto_enderezar(player);
                 moto_set_posiciony(player, 0);
-                xf1 +=r;
-                xf2 +=0.75*r;
                 moto_set_velocidad(player, 0);
                 cuentachoque--; 
                 imprimir_texto_regular(cuadro, teselas,"CRASHED!",132,80,8);
@@ -383,6 +362,22 @@ int main() {
             moto_set_velocidad(player, 1);
             cuentachoque--;
         }
+        //condiciones de fin del juego
+        if(tiempo<=1){
+            moto_set_velocidad(player, 0);
+            imprimir_gameover(cuadro,teselas);
+            moto_enderezar (player);
+        }else if(contador_partida <=0){
+            tiempo--;
+        }
+        if (moto_get_posicionx(player)>= 4200)
+        {
+            moto_set_velocidad(player, 0);
+            imprimir_goal(cuadro, teselas);
+            tiempo++;
+            moto_enderezar (player);
+        }  
+
         moto_avanzar(player);
 
         ymcurva(player, ruta_get_r(ruta[(size_t)moto_get_posicionx(player)]), moto_get_deltax(player));
@@ -513,7 +508,7 @@ int main() {
             imagen_get_fila(rutaentera,filaruta,95-f);
 
             int ul=-moto_get_posiciony(player)*(96-f)/96;
-            float uc = uc_anterior + ruta_get_r(ruta[(size_t)(moto_get_posicionx(player)+f)]) * exp(0.105 * (f) - 8.6);
+            float uc = uc_anterior + ruta_get_r(ruta[(size_t)((moto_get_posicionx(player))+f)]) * exp(0.105 * (f) - 8.6);
             float ur = ul+uc;
 
             //posicionesur[f]=ur;
@@ -597,11 +592,14 @@ int main() {
     //imagen_destruir(fondo2);
     free(rom);
     moto_destruir(player);
-    for(size_t i = 0; i < CANTIDAD_TESELAS; i++)
+    for(size_t i = 0; i < CANTIDAD_TESELAS; i++){
         imagen_destruir(teselas[i]);
-    for(size_t i = 4; i < 13; i++)
+    }
+    for(size_t i = 4; i < 13; i++){
         imagen_destruir(figuras_dibujos[i]);
-
+    }
+    imagen_destruir(fondo1);
+    imagen_destruir(fondo2);
     // END código del alumno
 
     SDL_DestroyRenderer(renderer);
