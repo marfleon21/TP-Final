@@ -83,7 +83,7 @@ int main() {
     float tiempo=75*JUEGO_FPS;
     float cuentachoque = 0;
     size_t scr=0;
-    size_t posxrutaanterior=0;
+    size_t xrutaanterior=0;
 
 
     //----------genero-las-imágenes-por-fuera-del-while-para-leer-teselas-una-sola-vez-----------------------
@@ -301,15 +301,18 @@ int main() {
         
         //impresion de fondos
         size_t posxruta=(size_t)moto_get_posicionx(player);
-        double r=ruta_get_r(ruta[posxruta]);
+        
 
-        if(posxruta!=posxrutaanterior){
-        xf1-=r;
-        xf2-=(0.75*r);
+        if(moto_get_deltax(player)!=0){
+            for(size_t f=0;f<posxruta-xrutaanterior;f++){
+                double r=ruta_get_r(ruta[posxruta-f]);
+                xf1-=r;
+                xf2-=(0.75*r);
+                
+            }
+        xrutaanterior=posxruta;
         }
-
-        posxrutaanterior=posxruta;
-
+        
 
         if (xf2 < -1216)
         {
